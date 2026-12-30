@@ -1,0 +1,9 @@
+Subject: Welcome to Smart Passport Studio – Verify your email
+
+Your Smart Passport Studio account has been created successfully.
+
+Please confirm your email address using the link below to activate your account:
+
+{{ .ConfirmationURL }}
+
+If you did not create this account, you can ignore this email.

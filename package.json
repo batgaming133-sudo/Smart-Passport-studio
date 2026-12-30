@@ -11,6 +11,7 @@
     "@mediapipe/pose": "^0.5.1675469404",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "multer": "^1.4.5-lts.1"
+    "multer": "^1.4.5-lts.1",
+    "openai": "^7.82.1"
   }
 }

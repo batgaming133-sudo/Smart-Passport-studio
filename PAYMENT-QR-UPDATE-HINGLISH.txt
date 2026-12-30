@@ -1,0 +1,23 @@
+SMART PASSPORT STUDIO — PAYMENT & UPI QR UPDATE
+
+Kya add hua:
+1. Shopkeeper Registration mode me optional UPI/Bank QR image upload field.
+2. Shopkeeper Dashboard me UPI QR upload/update aur view option.
+3. Print Order ke browser print dialog ke baad Cash / Online payment popup.
+4. Cash select karne par amount + CASH + PAID order record me save hota hai aur receipt print hoti hai.
+5. Online select karne par shopkeeper ka uploaded QR receipt par print hota hai. Status ONLINE / PENDING rehta hai.
+6. Customer se payment receive hone ki manual confirmation ke baad Shopkeeper “Mark Online Paid” se status PAID kar sakta hai.
+7. Payment data per order save hota hai.
+
+Use:
+- Existing Shopkeeper account me login karein.
+- Registration ke waqt UPI QR upload kar sakte hain; baad me Dashboard > UPI Payment QR se upload/update karein.
+- Print Order click karein. Print dialog close hone ke baad payment popup aayega.
+- Amount enter karke Cash ya Online choose karein.
+- Online payment ko bank/UPI app me verify karne ke baad hi “Mark Online Paid” karein.
+
+IMPORTANT:
+- QR image sirf payment instructions deta hai; app UPI payment ko automatically verify nahi karti. Online payment status manual verification tak PENDING rahega.
+- Is local build me orders aur QR images local JSON/files me store hote hain. Render jaise ephemeral hosting par deploy karne se pehle orders aur QR images ko persistent Supabase Database + Storage me migrate karna zaroori hai; warna restart/redeploy par data lose ho sakta hai.
+- .env file is ZIP me include nahi hai. Apni existing private .env file ko project root me hi rakhein. Service role key ko kabhi frontend me paste/share na karein.
+- UPI QR upload: JPG / PNG / WEBP, maximum 5 MB.

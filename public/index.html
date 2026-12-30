@@ -7,7 +7,7 @@
 <style>
 :root{--ink:#17233b;--muted:#66738a;--line:#e3e8f0;--blue:#315efb;--bg:#f4f7fc;--green:#16865d}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial;color:var(--ink)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 38%,#0879c9 0%,transparent 36%),radial-gradient(ellipse at 88% 24%,#7117b8 0%,transparent 42%),linear-gradient(135deg,#071b49 0%,#102e72 48%,#101b55 100%);background-attachment:fixed;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial;color:var(--ink)}
 header{background:linear-gradient(115deg,#13264b,#315efb);color:#fff;padding:25px 20px 54px}
 header .wrap,main{max-width:980px;margin:auto}
 .brand{font-weight:800;letter-spacing:.2px;font-size:20px}
@@ -16,9 +16,9 @@ header h1{font-size:clamp(27px,5vw,42px);margin:22px 0 8px}
 header p{margin:0;color:#dce5ff}
 .pill{display:inline-block;margin-top:16px;padding:7px 11px;border:1px solid #ffffff50;border-radius:99px;font-size:12px}
 main{padding:0 16px 45px;margin-top:-30px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 12px 35px #18315a0b}
+.panel{background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(255,255,255,.68));backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);border:1px solid rgba(255,255,255,.78);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 18px 45px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.85)}
 .section-title{font-size:16px;font-weight:750;margin:0 0 14px}
-.drop{width:min(100%,440px);min-height:190px;margin:0 auto;border:2px dashed #b8c7e4;border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;background:#f9fbff;cursor:pointer}
+.drop{width:min(100%,440px);min-height:190px;margin:0 auto;border:2px dashed #b8c7e4;border-radius:14px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;background:rgba(255,255,255,.56);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer}
 .drop:hover{border-color:var(--blue);background:#f4f7ff}
 .upload-cta{display:inline-flex;align-items:center;justify-content:center;min-width:150px;min-height:44px;padding:11px 22px;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;box-shadow:0 5px 12px #315efb26}
 .drop-emoji{font-size:27px;line-height:1.1;margin-top:2px}
@@ -32,7 +32,7 @@ main{padding:0 16px 45px;margin-top:-30px}
 .field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
 .field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-.preview{background:#f5f7fb;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
+.preview{background:rgba(255,255,255,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}
 .preview img{max-width:100%;max-height:280px;object-fit:contain;background:white}
 .preview canvas{width:100%;height:auto;display:block;background:white}
 .preview .caption{font-size:12px;color:var(--muted);margin:8px 0 0}
@@ -41,14 +41,71 @@ main{padding:0 16px 45px;margin-top:-30px}
 .note{background:#fff8e8;border:1px solid #f1dfaa;padding:12px;border-radius:12px;font-size:12px;color:#74551a;line-height:1.5}
 .hidden{display:none!important}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+body.auth-locked>header,body.auth-locked>main,body.auth-locked>footer{filter:blur(8px);pointer-events:none;user-select:none}
+#authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,20,40,.58);backdrop-filter:blur(3px);overflow:auto}
+#authGate .panel{width:min(100%,480px);max-height:calc(100vh - 36px);overflow:auto;margin:0;box-shadow:0 24px 80px #0005}
+#authGate .gate-brand{font-size:12px;letter-spacing:1.5px;font-weight:800;color:var(--blue);margin-bottom:8px}
+#authGate .gate-title{font-size:25px;margin:0 0 8px}
+#authGate .gate-copy{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px}
+#authGate .field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px}
+#authGate .actions button{flex:1}
+#authGate .gate-status{padding:10px 12px;border-radius:10px;background:#f3f6ff;color:#34456b;min-height:40px}
+#authGate .hidden{display:none!important}
 .spinner{display:inline-block;width:13px;height:13px;border:2px solid #ccd6f2;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
+ 
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.topbar nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nav-btn{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}.nav-btn.active{background:#fff;color:#2346a5}.nav-user{font-size:13px;color:#fff;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#siteLanguage{border:1px solid #ffffff66;border-radius:999px;padding:9px 12px;background:rgba(255,255,255,.16);color:#fff;min-width:96px}#siteLanguage option{background:#172554;color:#fff}.view{max-width:1100px;margin:28px auto 42px;padding:0 16px}.home-welcome{max-width:100%;padding:58px 20px;text-align:center;border:1px solid #ffffff70;border-radius:28px;background:linear-gradient(120deg,rgba(5,28,78,.94),rgba(55,12,105,.91));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#fff;box-shadow:0 20px 60px #0003}.home-welcome h1{font-size:clamp(42px,7vw,76px);margin:0}.home-card,.profile-card{margin-top:26px;padding:26px;border:1px solid #ffffff70;border-radius:24px;background:linear-gradient(135deg,rgba(5,35,90,.96),rgba(54,15,105,.94));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 20px 55px #0003;color:#fff}.home-cards-row{display:flex;gap:20px;flex-wrap:wrap;align-items:stretch}.home-card{width:min(100%,340px);margin-top:26px}.scan-home-card{background:linear-gradient(135deg,rgba(12,65,105,.96),rgba(35,22,105,.94))}.home-card a.btn{display:inline-block;text-decoration:none}.home-card p,.profile-head p{color:#f4f7ff}.home-card h2,.home-card .home-icon,.profile-card h1,.profile-card strong,.profile-card label{color:#fff}.nav-user{font-weight:700}#navUser{display:inline-flex;align-items:center;gap:8px}.nav-avatar{width:34px;height:34px;border-radius:50%;border:2px solid #fff;object-fit:cover;background:#7c3aed;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800}.home-icon{font-size:34px}.profile-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.profile-head h1{margin:0}.profile-identity{display:flex;align-items:center;gap:18px;margin:22px 0;padding:18px;border-radius:18px;background:#ffffff18}.profile-identity img{width:90px;height:90px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#14b8e6,#8b35ed);border:3px solid #fff}.profile-identity #profileEmail{font-size:13px;color:#e0e8ff;margin:5px 0 12px}.upload-profile-label{display:inline-block}.profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.profile-fields input,.profile-fields select{width:100%;padding:12px;border:1px solid #ffffff55;border-radius:10px;background:#fff;color:#17233b}.profile-fields label{color:#fff}.profile-card .status{color:#fff}.profile-card .actions{align-items:center}.profile-card .btn{background:linear-gradient(110deg,#08b8df,#a52df0)}.profile-card .btn.secondary{background:#ffffff22;color:#fff;border:1px solid #ffffff66}@media(max-width:650px){.profile-fields{grid-template-columns:1fr}.topbar{align-items:flex-start}.topbar nav{width:100%}}
 @media(max-width:650px){.controls,.preview-grid{grid-template-columns:1fr}.panel{padding:16px}header{padding-bottom:48px}}
+.crop-tools{margin-top:18px;padding:16px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fbff;color:#17233b}.crop-tools h3{margin:0 0 6px}.crop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0}.crop-grid label{display:grid;gap:6px;font-size:13px;font-weight:700}.crop-grid input{width:100%;accent-color:#315efb}.crop-grid output{font-variant-numeric:tabular-nums;color:#315efb}@media(max-width:650px){.crop-grid{grid-template-columns:1fr}}
+
+/* Approved premium glassmorphism finish */
+header{background:linear-gradient(115deg,rgba(10,25,65,.76),rgba(49,94,251,.52));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid #ffffff35;box-shadow:0 12px 38px #0002}
+.panel,.preview,.crop-tools{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.34);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 18px 48px rgba(0,0,0,.18);color:#fff}
+.panel .section-title,.panel h2,.panel h3,.panel label,.panel strong,.panel p,.panel .hint,.panel .status{color:inherit}
+.home-card{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(9,35,91,.64),rgba(65,12,112,.58));border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);transition:transform .2s ease,box-shadow .2s ease}
+.home-card:hover{transform:translateY(-4px);box-shadow:0 24px 60px #0004}
+.home-icon{width:76px;height:76px;display:grid;place-items:center;margin-bottom:12px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid #ffffff55;box-shadow:inset 0 1px 0 #ffffff30}
+.home-icon img{width:62px;height:62px;object-fit:contain;display:block}
+.home-card:first-child{background:linear-gradient(135deg,rgba(8,33,91,.72),rgba(83,12,130,.62))}
+.scan-home-card{background:linear-gradient(135deg,rgba(7,69,105,.7),rgba(39,22,117,.65))}
+.home-card .btn{box-shadow:0 8px 22px #315efb55}
+@media(max-width:650px){.topbar nav{gap:7px}.nav-btn{padding:9px 12px;font-size:12px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="brand">SMART <span>PASSPORT</span> STUDIO</div><h1>Passport photos, print-ready.</h1><p>Upload one photo. Create a clean passport sheet in a few steps.</p><span class="pill">6 × 4 inch landscape sheet · 300 DPI · JPG + PDF</span></div></header>
-<main>
+<header><div class="wrap topbar"><div class="brand">SMART <span>PASSPORT</span> STUDIO</div><nav><button class="nav-btn" id="homeNav">Home</button><button class="nav-btn" id="studioNav">Studio</button><button class="nav-btn" id="profileNav">Profile</button><a class="nav-btn" id="shopkeeperLoginNav" href="/shopkeeper-login.html" style="text-decoration:none">Shopkeeper Login</a><a class="nav-btn" id="shopkeeperNav" href="/shop-orders.html" style="display:none;text-decoration:none;background:linear-gradient(110deg,#6d42f5,#982de8);color:#fff">🏪 Order Receiver</a><select id="siteLanguage" aria-label="Website language"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select><span id="navUser" class="nav-user"><span class="nav-avatar" id="navAvatar">P</span><span id="navUserName">Profile</span></span></nav></div></header>
+<section id="homeView" class="view hidden"><div class="home-welcome"><h1 data-i18n="Welcome">Welcome</h1></div><div class="home-cards-row"><div class="home-card"><div class="home-icon"><img src="/assets/passport-studio-icon.svg" alt="Passport photo studio icon"></div><h2 data-i18n="Smart Passport Studio">Smart Passport Studio</h2><p data-i18n="Create and print passport-size photos.">Create and print passport-size photos.</p><button class="btn" id="openStudioBtn" data-i18n="Open Studio">Open Studio</button></div><div class="home-card scan-home-card"><div class="home-icon"><img src="/assets/scan-print-icon.svg" alt="Scan and print icon"></div><h2>Scan to Print</h2><p>Upload PDF or photos and send a print request to the shop.</p><a class="btn" href="/scan-to-print.html">Open Scan to Print</a></div></div></section>
+<section id="profileView" class="view hidden"><div class="profile-card"><div class="profile-head"><div><h1 data-i18n="My Profile">My Profile</h1><p data-i18n="Manage your personal details">Manage your personal details</p></div><button class="btn secondary" id="profileBackHome" data-i18n="Back to Home">Back to Home</button></div><div class="profile-identity"><img id="profileAvatar" alt="Profile photo"><div><strong id="profileDisplayName">Your profile</strong><div id="profileEmail"></div><label class="btn secondary upload-profile-label" for="profilePhotoInput" data-i18n="Upload Custom Photo">Upload Custom Photo</label><input id="profilePhotoInput" type="file" accept="image/*" class="hidden"></div></div><div class="profile-fields">
+<div class="field"><label for="pFullName" data-i18n="Full Name">Full Name</label><input id="pFullName" placeholder="Full Name"></div>
+<div class="field"><label for="pMobile" data-i18n="Mobile Number">Mobile Number</label><input id="pMobile" placeholder="Mobile Number"></div>
+<div class="field"><label for="pGender" data-i18n="Gender">Gender</label><select id="pGender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+<div class="field"><label for="pDob" data-i18n="Date of Birth">Date of Birth</label><input id="pDob" type="date"></div>
+<div class="field"><label for="pPreferredLanguage" data-i18n="Preferred Language">Preferred Language</label><select id="pPreferredLanguage"><option value="">Select language</option><option>English</option><option>Hindi</option><option>Urdu</option><option>Marathi</option></select></div>
+<div class="field"><label for="pWebsiteLanguage" data-i18n="Website Language">Website Language</label><select id="pWebsiteLanguage"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select></div>
+<div class="field"><label for="pCountry" data-i18n="Country">Country</label><input id="pCountry" placeholder="Country"></div>
+<div class="field"><label for="pState" data-i18n="State">State</label><input id="pState" placeholder="State"></div>
+<div class="field"><label for="pCity" data-i18n="City">City</label><input id="pCity" placeholder="City"></div></div><div class="actions"><button class="btn" id="saveProfileBtn" data-i18n="Save Changes">Save Changes</button><span id="profileStatus" class="status" role="status"></span></div></div></section>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <section class="panel" id="accountPanel">
+    <div class="gate-brand">SMART PASSPORT STUDIO</div>
+    <h2 class="gate-title" id="gateTitle">Welcome back</h2>
+    <p class="gate-copy">To enter the website, please create an account or log in. Verify your email address to unlock the studio.</p>
+    <div id="authForm">
+      <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field" style="margin-top:12px"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></div>
+      <div class="actions"><button class="btn" id="signupBtn" type="button">Create account</button><button class="btn secondary" id="loginBtn" type="button">Login</button></div>
+      <div class="actions"><button class="btn secondary" id="resendVerifyBtn" type="button">Resend verification email</button></div>
+    </div>
+    <div id="accountStatus" class="status gate-status" aria-live="polite">Loading secure sign-in…</div>
+    <div id="signedInPanel" class="hidden">
+      <p id="signedInAs" class="hint"></p>
+      <div class="actions"><button class="btn secondary" id="logoutBtn" type="button">Logout</button><button class="btn dark" id="refreshHistoryBtn" type="button">Refresh history</button></div>
+    </div>
+    <div id="historyWrap" class="hidden"><h3 class="section-title" style="margin-top:16px">My activity history</h3><div id="historyList" class="hint">No activity yet.</div></div>
+  </section>
+</div>
+<main id="studioView" class="view hidden">
+
 <section class="panel">
   <h2 class="section-title">1. Upload your photo</h2>
   <label class="drop" id="uploadLabel" for="file"><span class="upload-cta">Upload Photo</span><span class="drop-emoji" aria-hidden="true">☝️</span><strong>Choose a photo</strong><small>JPG, PNG or WEBP · Use a clear, front-facing photo</small></label>
@@ -58,7 +115,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 <section class="panel" id="settingsPanel">
   <h2 class="section-title">2. Photo settings</h2>
   <div class="controls">
-    <div class="field"><label for="layout">Print layout</label><select id="layout"><option value="6">6 photos · standard 35 × 45 mm</option><option value="8">8 photos · compact 25 × 35 mm</option></select></div>
+    <div class="field"><label for="layout">Print layout</label><select id="layout"><option value="6">6 photos · standard 32 × 42 mm</option><option value="8">8 photos · compact 25 × 35 mm</option></select></div>
+    <div class="field"><label for="enhance" data-i18n="Photo management">Photo management</label><select id="enhance"><option value="free" data-i18n="Pro Mode">Pro Mode</option><option value="no" data-i18n="Original photo">Original photo</option></select><small class="hint" data-i18n="Pro Mode applies careful lighting, contrast and sharpness correction without changing facial identity.">Pro Mode applies careful lighting, contrast and sharpness correction without changing facial identity.</small></div>
     <div class="field"><label for="bg">Background colour</label><select id="bg"><option value="#ffffff">White</option><option value="#e53935">Red</option><option value="#1976d2">Blue</option><option value="#43a047">Green</option><option value="#ffeb3b">Yellow</option><option value="#eeeeee">Light grey</option><option value="#000000">Black</option><option value="keep">Keep original background</option><option value="custom">Choose custom colour</option></select><input id="customBg" type="color" value="#ffffff" aria-label="Choose custom background colour" style="display:none;width:100%;height:40px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:white"></div>
   </div>
   <p class="hint">Face and pose landmarks help frame the head and shoulders. Eight copies use the smaller 25 × 35 mm format. Check the preview before printing.</p>
@@ -68,15 +126,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
 <section class="panel hidden" id="result">
   <h2 class="section-title">3. Preview & download</h2>
   <div class="preview-grid">
-    <div class="preview"><div class="hint" style="margin-bottom:8px">Processed passport photo</div><img id="photoPreview" alt="Processed passport photo"><p class="caption">White background · cropped portrait</p></div>
+    <div class="preview"><div class="hint" style="margin-bottom:8px">Processed passport photo</div><img id="photoPreview" alt="Processed passport photo"><p class="caption">Processed passport portrait</p></div>
     <div class="preview"><div class="hint" style="margin-bottom:8px">6 × 4 inch landscape print sheet</div><canvas id="sheet" width="1800" height="1200"></canvas><p class="caption">Actual print size: 6 × 4 inches (landscape) at 300 DPI</p></div>
   </div>
+  <section class="crop-tools" id="cropTools" aria-label="Manual crop adjustment">
+    <h3 data-i18n="Adjust passport crop">Adjust passport crop</h3>
+    <p class="hint" data-i18n="Fine-tune the face position after automatic detection, then apply crop.">Fine-tune the face position after automatic detection, then apply crop.</p>
+    <div class="crop-grid">
+      <label><span data-i18n="Zoom">Zoom</span> <output id="zoomValue">100%</output><input id="cropZoom" type="range" min="100" max="150" value="100"></label>
+      <label><span data-i18n="Horizontal position">Horizontal position</span> <output id="xValue">0</output><input id="cropX" type="range" min="-30" max="30" value="0"></label>
+      <label><span data-i18n="Vertical position">Vertical position</span> <output id="yValue">0</output><input id="cropY" type="range" min="-30" max="30" value="0"></label>
+    </div>
+    <button class="btn secondary" id="applyCrop" type="button" data-i18n="Apply crop">Apply crop</button>
+  </section>
   <div class="actions"><button class="btn" id="print">Print sheet</button><button class="btn" id="jpg">Download print JPG</button><button class="btn dark" id="pdf">Download print PDF</button></div>
 </section>
-<div class="note"><b>Print-size note:</b> The sheet is landscape (6×4 inches). Eight compact 25×35 mm photos fit in a 4-column × 2-row layout. For 35×45 mm photos, select the 6-photo standard layout. Photo rules can differ by application; verify the required dimensions before printing.</div>
+<div class="note"><b>Print-size note:</b> The sheet is landscape (6×4 inches). Eight compact 25×35 mm photos fit in a 4-column × 2-row layout. For 32×42 mm photos, select the 6-photo standard layout. Photo rules can differ by application; verify the required dimensions before printing.</div>
 </main>
-<footer>Photos are processed in this browser and sent to the configured image-processing API only when background removal is selected. The API secret remains on the local server.</footer>
+<footer>Background removal and passport photo processing run through the configured services on your local server.</footer>
 
+<script src="/supabase-config.js"></script>
+<script src="supabase-config.js"></script>
 <script>
 const fileInput = document.getElementById('file');
 const processBtn = document.getElementById('process');
@@ -90,9 +160,6 @@ let sourceImage = null;
 let processedCanvas = null;
 let outputBlob = null;
 let bgRemoved = false;
-let visionFilesetPromise = null;
-let faceDetectorPromise = null;
-let poseDetectorPromise = null;
 
 function say(message, loading = false) {
   statusEl.textContent = message;
@@ -148,73 +215,60 @@ async function removeBg(img) {
   return await createImageBitmap(output);
 }
 
-async function getVisionFileset() {
-  if (!visionFilesetPromise) {
-    visionFilesetPromise = (async () => {
-      const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
-      const fileset = await vision.FilesetResolver.forVisionTasks(
-        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
-      );
-      return { vision, fileset };
-    })();
+async function processPhotoWithPython(img, count, backgroundColor, enhance) {
+  const canvas = document.createElement('canvas');
+  canvas.width = img.naturalWidth || img.width;
+  canvas.height = img.naturalHeight || img.height;
+  const g = canvas.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const blob = await new Promise((resolve, reject) =>
+    canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not prepare photo for Python.')), 'image/png')
+  );
+  const form = new FormData();
+  form.append('photo', blob, 'passport-source.png');
+  form.append('layout', count === 8 ? '25x35' : '32x42');
+  form.append('background', backgroundColor);
+  form.append('enhance', enhance ? 'yes' : 'no');
+  const response = await fetch('/api/python-process-photo', { method: 'POST', body: form });
+  if (!response.ok) {
+    let message = 'Python photo processing failed.';
+    try { const data = await response.json(); message = data.error || message; } catch {}
+    throw new Error(message);
   }
-  return visionFilesetPromise;
+  const result = await response.blob();
+  if (!result.size) throw new Error('Python returned an empty image.');
+  return await createImageBitmap(result);
 }
 
-async function detectPortrait(img) {
-  const { vision, fileset } = await getVisionFileset();
-
-  if (!faceDetectorPromise) {
-    faceDetectorPromise = vision.FaceDetector.createFromOptions(fileset, {
-      baseOptions: {
-        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'
-      },
-      runningMode: 'IMAGE',
-      minDetectionConfidence: 0.65
-    });
+function enhancePhotoFree(img) {
+  // Gentle browser-only correction. It does not generate or invent facial details.
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  g.filter = 'brightness(1.035) contrast(1.08) saturate(1.02)';
+  g.drawImage(img, 0, 0, w, h);
+  g.filter = 'none';
+  const imageData = g.getImageData(0, 0, w, h);
+  const src = imageData.data;
+  const result = new Uint8ClampedArray(src);
+  const strength = 0.25;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = (y * w + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const blur = (src[i - 4 + c] + src[i + 4 + c] +
+          src[i - w * 4 + c] + src[i + w * 4 + c] +
+          src[i - w * 4 - 4 + c] + src[i - w * 4 + 4 + c] +
+          src[i + w * 4 - 4 + c] + src[i + w * 4 + 4 + c]) / 8;
+        result[i + c] = src[i + c] + strength * (src[i + c] - blur);
+      }
+    }
   }
-  if (!poseDetectorPromise) {
-    poseDetectorPromise = vision.PoseLandmarker.createFromOptions(fileset, {
-      baseOptions: {
-        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'
-      },
-      runningMode: 'IMAGE',
-      numPoses: 1
-    });
-  }
-
-  const [faceDetector, poseDetector] = await Promise.all([faceDetectorPromise, poseDetectorPromise]);
-  const faceResult = faceDetector.detect(img);
-  const detections = faceResult.detections || [];
-  if (!detections.length) {
-    throw new Error('Face detect nahi hua. Clear, front-facing photo upload karein.');
-  }
-
-  const box = detections[0].boundingBox;
-  const W = img.naturalWidth || img.width;
-  const H = img.naturalHeight || img.height;
-  const face = {
-    left: box.originX, top: box.originY,
-    right: box.originX + box.width, bottom: box.originY + box.height
-  };
-
-  let leftEar = null, rightEar = null, leftShoulder = null, rightShoulder = null;
-  const poseResult = poseDetector.detect(img);
-  const points = poseResult.landmarks && poseResult.landmarks[0];
-
-  if (points && points.length >= 13) {
-    const point = (index) => {
-      const p = points[index];
-      if (!p || (p.visibility ?? 1) < 0.45) return null;
-      return { x: p.x * W, y: p.y * H };
-    };
-    leftEar = point(7);
-    rightEar = point(8);
-    leftShoulder = point(11);
-    rightShoulder = point(12);
-  }
-
-  return { face, leftEar, rightEar, leftShoulder, rightShoulder };
+  g.putImageData(new ImageData(result, w, h), 0, 0);
+  return canvas;
 }
 
 function makePhotoCanvas(img, portrait, width, height, backgroundColor = '#ffffff') {
@@ -279,8 +333,8 @@ function makeSheet(photo, count) {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, 1800, 1200);
   const mm = 300 / 25.4;
-  const photoW = Math.round((count === 8 ? 25 : 35) * mm);
-  const photoH = Math.round((count === 8 ? 35 : 45) * mm);
+  const photoW = Math.round((count === 8 ? 25 : 32) * mm);
+  const photoH = Math.round((count === 8 ? 35 : 42) * mm);
   const cols = count === 8 ? 4 : 3;
   const rows = 2;
   const gapX = 26, gapY = 28;
@@ -330,69 +384,101 @@ async function setJpegDpi(blob, dpi) {
   return new Blob([out], { type: 'image/jpeg' });
 }
 
+let cropBaseCanvas = null;
+function renderManualCrop() {
+  if (!cropBaseCanvas) return;
+  const zoom = Number(document.getElementById('cropZoom').value)/100;
+  const dx = Number(document.getElementById('cropX').value)/100;
+  const dy = Number(document.getElementById('cropY').value)/100;
+  const w=cropBaseCanvas.width, h=cropBaseCanvas.height;
+  const out=document.createElement('canvas'); out.width=w; out.height=h;
+  const c=out.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,w,h);
+  const sw=w/zoom, sh=h/zoom;
+  const sx=(w-sw)/2 - dx*w*.22, sy=(h-sh)/2 - dy*h*.22;
+  c.drawImage(cropBaseCanvas,Math.max(0,Math.min(w-sw,sx)),Math.max(0,Math.min(h-sh,sy)),sw,sh,0,0,w,h);
+  processedCanvas=out;
+  photoPreview.src=out.toDataURL('image/jpeg',.96);
+  makeSheet(processedCanvas,Number(document.getElementById('layout').value));
+  sheet.toBlob(async blob=>{ if(blob) outputBlob=await setJpegDpi(blob,300); },'image/jpeg',.98);
+}
+for (const id of ['cropZoom','cropX','cropY']) document.getElementById(id).addEventListener('input',()=>{
+  document.getElementById('zoomValue').textContent=document.getElementById('cropZoom').value+'%';
+  document.getElementById('xValue').textContent=document.getElementById('cropX').value;
+  document.getElementById('yValue').textContent=document.getElementById('cropY').value;
+});
+document.getElementById('applyCrop').addEventListener('click',()=>{renderManualCrop();say('Manual crop applied.');});
+
 processBtn.addEventListener('click', async () => {
   if (!sourceImage) return;
   processBtn.disabled = true;
   resultPanel.classList.add('hidden');
 
   try {
-    let img = sourceImage;
-    let bgWarning = '';
-
     const bgChoice = document.getElementById('bg').value;
     let chosenBackground = bgChoice;
-    if (bgChoice === 'custom') {
-      chosenBackground = document.getElementById('customBg').value;
-    }
+    if (bgChoice === 'custom') chosenBackground = document.getElementById('customBg').value;
 
-    if (bgChoice !== 'keep') {
-      say('Removing background…', true);
-      try {
-        img = await removeBg(sourceImage);
-        bgRemoved = true;
-      } catch (error) {
-        bgRemoved = false;
-        bgWarning = ' Background removal failed: ' +
-          (error.message || 'server/API error') + '. Original background remains.';
-        console.warn(error);
-        img = sourceImage;
-      }
+    let inputBlob;
+    if (bgChoice === 'keep') {
+      inputBlob = await new Promise((resolve, reject) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = sourceImage.naturalWidth;
+        canvas.height = sourceImage.naturalHeight;
+        canvas.getContext('2d').drawImage(sourceImage, 0, 0);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not prepare photo.')), 'image/png');
+      });
     } else {
-      bgRemoved = false;
+      say('Removing original background…', true);
+      // Do not silently continue if the background API fails.
+      const transparentImage = await removeBg(sourceImage);
+      inputBlob = await new Promise((resolve, reject) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = transparentImage.width;
+        canvas.height = transparentImage.height;
+        canvas.getContext('2d').drawImage(transparentImage, 0, 0);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not prepare transparent photo.')), 'image/png');
+      });
     }
 
-    say('Detecting face, ears and shoulders…', true);
-    const portrait = await detectPortrait(img);
+    say('Python is detecting the face and preparing the passport crop…', true);
+    const form = new FormData();
+    form.append('photo', inputBlob, 'passport-source.png');
+    form.append('layout', document.getElementById('layout').value);
+    form.append('background', bgChoice === 'keep' ? 'keep' : chosenBackground);
+    form.append('enhance', document.getElementById('enhance').value === 'free' ? 'yes' : 'no');
+
+    const response = await fetch('/api/python-process-photo', { method: 'POST', body: form });
+    if (!response.ok) {
+      let message = 'Python photo processing failed.';
+      try { const data = await response.json(); message = data.error || message; } catch {}
+      throw new Error(message);
+    }
+
+    const processedBlob = await response.blob();
+    if (!processedBlob.size) throw new Error('Python returned an empty photo.');
+    const processedImage = await createImageBitmap(processedBlob);
+    processedCanvas = document.createElement('canvas');
+    processedCanvas.width = processedImage.width;
+    processedCanvas.height = processedImage.height;
+    processedCanvas.getContext('2d').drawImage(processedImage, 0, 0);
+    cropBaseCanvas=document.createElement('canvas'); cropBaseCanvas.width=processedCanvas.width; cropBaseCanvas.height=processedCanvas.height; cropBaseCanvas.getContext('2d').drawImage(processedCanvas,0,0);
+    photoPreview.src = URL.createObjectURL(processedBlob);
+
     const count = Number(document.getElementById('layout').value);
-    const photoW = count === 8 ? 295 : 413;
-    const photoH = count === 8 ? 413 : 531;
-    const outputBackground = bgChoice === 'keep' || !bgRemoved
-      ? '#ffffff'
-      : chosenBackground;
-
-    processedCanvas = makePhotoCanvas(img, portrait, photoW, photoH, outputBackground);
-    photoPreview.src = processedCanvas.toDataURL('image/png');
     makeSheet(processedCanvas, count);
-
-    const rawJpg = await new Promise(resolve =>
-      sheet.toBlob(resolve, 'image/jpeg', 0.98)
-    );
+    const rawJpg = await new Promise(resolve => sheet.toBlob(resolve, 'image/jpeg', 0.98));
     if (!rawJpg) throw new Error('Could not create print JPG.');
     outputBlob = await setJpegDpi(rawJpg, 300);
 
     resultPanel.classList.remove('hidden');
-    const poseNote = portrait.leftShoulder && portrait.rightShoulder
-      ? ' Shoulder landmarks detected.'
-      : ' Shoulder landmarks were not clear; face-based framing was used.';
-    say('Face detected; passport crop prepared.' + poseNote +
-      (bgChoice === 'keep'
-        ? ' Original background kept.'
-        : (bgRemoved ? ' Selected background colour applied.' : bgWarning)));
+    say('Python face detection and passport crop completed. ' +
+      (bgChoice === 'keep' ? 'Original background kept.' : 'Selected background colour applied.'));
     resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    savePassportActivity().catch(() => {});
   } catch (error) {
     console.error(error);
     say('Photo processing failed: ' + (error.message || 'unknown error') +
-      '. Please try a clear, front-facing photo.');
+      '. Check the server window for details.');
   } finally {
     processBtn.disabled = false;
   }
@@ -471,6 +557,413 @@ document.getElementById('reset').onclick = () => {
   document.getElementById('fileName').textContent = 'No photo selected.';
   say('');
 };
+
+// Required sign-in gate + private activity history (Supabase Auth + RLS).
+let passportSupabase = null;
+let passportUser = null;
+const accountStatus = document.getElementById('accountStatus');
+const authGate = document.getElementById('authGate');
+function accountMessage(message) { accountStatus.textContent = message; }
+function getPassportConfig() { return window.SMART_PASSPORT_SUPABASE || {}; }
+function setGateOpen(open) {
+  document.body.classList.toggle('auth-locked', open);
+  authGate.classList.toggle('hidden', !open);
+}
+function userIsVerified(user) {
+  return !!(user && (user.email_confirmed_at || user.confirmed_at));
+}
+async function initPassportAccount() {
+  setGateOpen(true);
+  const cfg = getPassportConfig();
+  if (!cfg.url || !cfg.anonKey || cfg.url.includes('YOUR_') || cfg.anonKey.includes('YOUR_')) {
+    accountMessage('Account setup is incomplete. Please check the app configuration.');
+    return;
+  }
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    passportSupabase = createClient(cfg.url, cfg.anonKey);
+    const { data, error } = await passportSupabase.auth.getSession();
+    if (error) throw error;
+    passportUser = data.session?.user || null;
+    await updateAccountView();
+    passportSupabase.auth.onAuthStateChange((_event, session) => {
+      passportUser = session?.user || null;
+      setTimeout(() => updateAccountView(), 0);
+    });
+  } catch (e) {
+    accountMessage('Could not connect to your account. Check your internet and app configuration.');
+  }
+}
+async function updateShopkeeperNav() {
+  try {
+    const r = await fetch('/api/shopkeeper/session', {cache:'no-store'});
+    const j = await r.json();
+    const active = !!j.authenticated;
+    const shopNav = document.getElementById('shopkeeperNav');
+    const loginNav = document.getElementById('shopkeeperLoginNav');
+    if (shopNav) shopNav.style.display = active ? 'inline-flex' : 'none';
+    if (loginNav) loginNav.style.display = active ? 'none' : 'inline-flex';
+  } catch (_) {}
+}
+updateShopkeeperNav();
+
+async function updateAccountView() {
+  const verified = userIsVerified(passportUser);
+  const allowed = !!passportUser && verified;
+  setGateOpen(!allowed);
+  document.getElementById('authForm').classList.toggle('hidden', allowed);
+  document.getElementById('signedInPanel').classList.toggle('hidden', !allowed);
+  document.getElementById('historyWrap').classList.toggle('hidden', !allowed);
+  if (allowed) {
+    document.getElementById('signedInAs').textContent = 'Signed in and email verified: ' + passportUser.email;
+    accountMessage('Welcome!');
+    document.getElementById('navUserName').textContent = passportUser.email || 'Profile'; document.getElementById('navAvatar').textContent = (passportUser.email || 'P').charAt(0).toUpperCase();
+    showView('home');
+    await loadUserProfile();
+    await loadPassportHistory();
+    restorePassportSettings();
+  } else if (passportUser && !verified) {
+    accountMessage('Your account exists, but your email is not verified yet. Open the verification email we sent, click the link, then return here and log in.');
+  } else {
+    accountMessage('Please create an account or log in. Email verification is required before entering the studio.');
+  }
+}
+async function doPassportAuth(mode) {
+  if (!passportSupabase) return accountMessage('Account sign-in is not ready yet. Please check the app configuration.');
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  if (!email || password.length < 6) return accountMessage('Enter a valid email and password of at least 6 characters.');
+  accountMessage(mode === 'signup' ? 'Creating account and sending verification email…' : 'Logging in…');
+  const result = mode === 'signup'
+    ? await passportSupabase.auth.signUp({
+        email, password,
+        options: { emailRedirectTo: window.location.origin }
+      })
+    : await passportSupabase.auth.signInWithPassword({ email, password });
+  if (result.error) return accountMessage(result.error.message);
+  if (mode === 'signup') {
+    if (result.data.session && userIsVerified(result.data.user)) {
+      passportUser = result.data.user;
+      await updateAccountView();
+    } else {
+      passportUser = result.data.user || null;
+      accountMessage('Your account has been created! We sent an email to ' + email + '. Open it and click “Confirm your email” to verify your address. Then return and log in.');
+    }
+  } else {
+    passportUser = result.data.user || result.data.session?.user || null;
+    await updateAccountView();
+  }
+}
+async function resendPassportVerification() {
+  if (!passportSupabase) return accountMessage('Account sign-in is not ready yet.');
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email) return accountMessage('Enter your email address first.');
+  const { error } = await passportSupabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin } });
+  accountMessage(error ? error.message : 'A new verification email has been sent. Please check your inbox and spam folder.');
+}
+document.getElementById('signupBtn').addEventListener('click', () => doPassportAuth('signup'));
+document.getElementById('loginBtn').addEventListener('click', () => doPassportAuth('login'));
+document.getElementById('resendVerifyBtn').addEventListener('click', resendPassportVerification);
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  if (passportSupabase) await passportSupabase.auth.signOut();
+});
+document.getElementById('refreshHistoryBtn').addEventListener('click', loadPassportHistory);
+async function savePassportActivity() {
+  if (!passportSupabase || !passportUser || !userIsVerified(passportUser)) return;
+  const row = {
+    user_id: passportUser.id,
+    activity: 'Passport sheet created',
+    layout: document.getElementById('layout').value,
+    enhancement: document.getElementById('enhance').value,
+    background: document.getElementById('bg').value === 'custom' ? document.getElementById('customBg').value : document.getElementById('bg').value,
+    photo_width: sourceImage?.naturalWidth || null,
+    photo_height: sourceImage?.naturalHeight || null
+  };
+  const { error } = await passportSupabase.from('photo_history').insert(row);
+  if (error) accountMessage('Photo created, but history could not be saved: ' + error.message);
+  else await loadPassportHistory();
+  localStorage.setItem('sps-settings-' + passportUser.id, JSON.stringify({
+    layout: row.layout, enhancement: row.enhancement, background: row.background
+  }));
+}
+async function loadPassportHistory() {
+  if (!passportSupabase || !passportUser || !userIsVerified(passportUser)) return;
+  const { data, error } = await passportSupabase.from('photo_history')
+    .select('created_at,activity,layout,enhancement,background')
+    .order('created_at', { ascending: false }).limit(30);
+  const list = document.getElementById('historyList');
+  if (error) { list.textContent = 'History unavailable: ' + error.message; return; }
+  if (!data?.length) { list.textContent = 'No activity yet.'; return; }
+  list.innerHTML = '';
+  data.forEach(item => {
+    const div = document.createElement('div');
+    div.style.cssText = 'padding:10px 0;border-bottom:1px solid var(--line)';
+    const date = new Date(item.created_at).toLocaleString();
+    div.textContent = `${date} · ${item.activity} · ${item.layout === '8' ? '8 compact photos' : '6 standard photos'} · ${item.background}`;
+    list.appendChild(div);
+  });
+}
+function restorePassportSettings() {
+  if (!passportUser || !userIsVerified(passportUser)) return;
+  try {
+    const s = JSON.parse(localStorage.getItem('sps-settings-' + passportUser.id) || 'null');
+    if (!s) return;
+    document.getElementById('layout').value = s.layout || '6';
+    document.getElementById('enhance').value = s.enhancement || 'free';
+    document.getElementById('bg').value = s.background || '#ffffff';
+  } catch {}
+}
+
+// Home, profile persistence, and whole-site language selector.
+const homeView = document.getElementById('homeView');
+const studioView = document.getElementById('studioView');
+const profileView = document.getElementById('profileView');
+const profileStatus = document.getElementById('profileStatus');
+let selectedProfilePhoto = null;
+function showView(which) {
+  homeView.classList.toggle('hidden', which !== 'home');
+  studioView.classList.toggle('hidden', which !== 'studio');
+  profileView.classList.toggle('hidden', which !== 'profile');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const active = which === 'home' ? 'homeNav' : which === 'studio' ? 'studioNav' : 'profileNav';
+  document.getElementById(active)?.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('homeNav').addEventListener('click',()=>showView('home'));
+document.getElementById('studioNav').addEventListener('click',()=>showView('studio'));
+document.getElementById('profileNav').addEventListener('click',()=>openProfile());
+document.getElementById('openStudioBtn').addEventListener('click',()=>showView('studio'));
+document.getElementById('profileBackHome').addEventListener('click',()=>showView('home'));
+document.getElementById('siteLanguage').addEventListener('change', e => { applyWebsiteLanguage(e.target.value); const p=document.getElementById('pWebsiteLanguage'); if(p) p.value=e.target.value; });
+document.getElementById('pWebsiteLanguage').addEventListener('change', e => { applyWebsiteLanguage(e.target.value); });
+
+const translations = {
+  hi: {
+    'Home':'होम','Studio':'स्टूडियो','Profile':'प्रोफ़ाइल','Welcome':'स्वागत है',
+    'Smart Passport Studio':'स्मार्ट पासपोर्ट स्टूडियो','Create and print passport-size photos.':'पासपोर्ट साइज़ फोटो बनाएं और प्रिंट करें।',
+    'Open Studio':'स्टूडियो खोलें','My Profile':'मेरी प्रोफ़ाइल','Manage your personal details':'अपनी व्यक्तिगत जानकारी प्रबंधित करें',
+    'Back to Home':'होम पर वापस जाएं','Upload Custom Photo':'अपनी फोटो अपलोड करें','Full Name':'पूरा नाम',
+    'Mobile Number':'मोबाइल नंबर','Gender':'लिंग','Date of Birth':'जन्म तिथि','Preferred Language':'पसंदीदा भाषा',
+    'Website Language':'वेबसाइट की भाषा','Country':'देश','State':'राज्य','City':'शहर','Save Changes':'बदलाव सेव करें',
+    '1. Upload your photo':'1. अपनी फोटो अपलोड करें','Upload Photo':'फोटो अपलोड करें','Choose a photo':'फोटो चुनें',
+    'JPG, PNG or WEBP · Use a clear, front-facing photo':'JPG, PNG या WEBP · सामने से ली गई साफ फोटो चुनें',
+    '2. Photo settings':'2. फोटो सेटिंग्स','Print layout':'प्रिंट लेआउट','Photo enhancement':'फोटो सुधार',
+    'Free basic enhancement':'मुफ्त बेसिक सुधार','No enhancement':'कोई सुधार नहीं','Background colour':'बैकग्राउंड का रंग',
+    'White':'सफेद','Red':'लाल','Blue':'नीला','Green':'हरा','Yellow':'पीला','Light grey':'हल्का ग्रे',
+    'Keep original background':'मूल बैकग्राउंड रखें','Choose custom colour':'अपना रंग चुनें',
+    'Make passport sheet':'पासपोर्ट शीट बनाएं','Reset':'रीसेट','3. Preview & download':'3. प्रीव्यू और डाउनलोड',
+    'Processed passport photo':'तैयार पासपोर्ट फोटो','Print sheet':'शीट प्रिंट करें',
+    'Download print JPG':'प्रिंट JPG डाउनलोड करें','Download print PDF':'प्रिंट PDF डाउनलोड करें',
+    'Email address':'ईमेल पता','Password':'पासवर्ड','Create account':'खाता बनाएं','Login':'लॉगिन',
+    'Resend verification email':'वेरिफिकेशन ईमेल दोबारा भेजें','Logout':'लॉगआउट',
+    'My activity history':'मेरी गतिविधि हिस्ट्री','No activity yet.':'अभी कोई गतिविधि नहीं।',
+    'Select gender':'लिंग चुनें','Select language':'भाषा चुनें','Your profile':'आपकी प्रोफ़ाइल',
+    'Welcome back':'वापसी पर स्वागत है','To enter the website, please create an account or log in. Verify your email address to unlock the studio.':'वेबसाइट खोलने के लिए खाता बनाएं या लॉगिन करें। स्टूडियो खोलने के लिए ईमेल सत्यापित करें।',
+    'Loading secure sign-in…':'सुरक्षित लॉगिन लोड हो रहा है…','Refresh history':'हिस्ट्री रिफ्रेश करें','Change photo':'फोटो बदलें',
+    'Male':'पुरुष','Female':'महिला','Other':'अन्य','Prefer not to say':'बताना नहीं चाहते',
+    'Hindi':'हिंदी','Urdu':'उर्दू','Marathi':'मराठी','English':'अंग्रेज़ी',
+    '6 photos · standard 32 × 42 mm':'6 फोटो · स्टैंडर्ड 32 × 42 mm','8 photos · compact 25 × 35 mm':'8 फोटो · कॉम्पैक्ट 25 × 35 mm',
+    'Runs in your browser. No OpenAI API or enhancement fee.':'यह आपके ब्राउज़र में चलता है। कोई अतिरिक्त API शुल्क नहीं।',
+    'Black':'काला','Face and pose landmarks help frame the head and shoulders. Eight copies use the smaller 25 × 35 mm format. Check the preview before printing.':'चेहरे और शरीर की स्थिति से फोटो की सही फ्रेमिंग होती है। आठ फोटो के लिए छोटा 25 × 35 mm आकार इस्तेमाल होता है। प्रिंट से पहले प्रीव्यू जांचें।',
+    'Processed passport portrait':'तैयार पासपोर्ट फोटो','6 × 4 inch landscape print sheet':'6 × 4 इंच लैंडस्केप प्रिंट शीट',
+    'Actual print size: 6 × 4 inches (landscape) at 300 DPI':'असली प्रिंट आकार: 300 DPI पर 6 × 4 इंच लैंडस्केप',
+    'The sheet is landscape (6×4 inches). Eight compact 25×35 mm photos fit in a 4-column × 2-row layout. For 32×42 mm photos, select the 6-photo standard layout. Photo rules can differ by application; verify the required dimensions before printing.':'यह शीट 6×4 इंच लैंडस्केप है। इसमें 25×35 mm की आठ फोटो चार कॉलम और दो पंक्तियों में आती हैं। 32×42 mm के लिए छह फोटो वाला स्टैंडर्ड लेआउट चुनें। आवेदन के नियम अलग हो सकते हैं, इसलिए प्रिंट से पहले माप जांचें।',
+    'Background removal and passport photo processing run through the configured services on your local server.':'बैकग्राउंड हटाने और पासपोर्ट फोटो प्रोसेसिंग के लिए आपके लोकल सर्वर की सेवाएं इस्तेमाल होती हैं।',
+    'Website Language':'वेबसाइट की भाषा','Country':'देश','State':'राज्य','City':'शहर','Print-size note:':'प्रिंट साइज़ नोट:',
+    'Photo rules can differ by application; verify the required dimensions before printing.':'अलग-अलग आवेदन में फोटो के नियम अलग हो सकते हैं; प्रिंट से पहले सही माप जांच लें।',
+    'Photo ready.':'फोटो तैयार है।','No photo selected.':'कोई फोटो नहीं चुनी गई।',
+    'Profile saved successfully. Returning to Home…':'प्रोफ़ाइल सेव हो गई। होम पेज पर जा रहे हैं…',
+    'Saving your profile…':'प्रोफ़ाइल सेव हो रही है…','Please log in again.':'कृपया दोबारा लॉगिन करें।',
+    'Profile save failed. Please run the included setup SQL and try again.':'प्रोफ़ाइल सेव नहीं हुई। सेटअप निर्देश पूरा करके फिर कोशिश करें।',
+    'Profile could not be loaded. Run the included database setup once.':'प्रोफ़ाइल लोड नहीं हुई। कृपया सेटअप निर्देश एक बार पूरा करें।'
+  },
+  ur: {
+    'Home':'ہوم','Studio':'اسٹوڈیو','Profile':'پروفائل','Welcome':'خوش آمدید',
+    'Smart Passport Studio':'اسمارٹ پاسپورٹ اسٹوڈیو','Create and print passport-size photos.':'پاسپورٹ سائز تصاویر بنائیں اور پرنٹ کریں۔',
+    'Open Studio':'اسٹوڈیو کھولیں','My Profile':'میری پروفائل','Manage your personal details':'اپنی ذاتی معلومات کا انتظام کریں',
+    'Back to Home':'ہوم پر واپس جائیں','Upload Custom Photo':'اپنی تصویر اپ لوڈ کریں','Full Name':'پورا نام',
+    'Mobile Number':'موبائل نمبر','Gender':'جنس','Date of Birth':'تاریخ پیدائش','Preferred Language':'پسندیدہ زبان',
+    'Website Language':'ویب سائٹ کی زبان','Country':'ملک','State':'ریاست','City':'شہر','Save Changes':'تبدیلیاں محفوظ کریں',
+    '1. Upload your photo':'1. اپنی تصویر اپ لوڈ کریں','Upload Photo':'تصویر اپ لوڈ کریں','Choose a photo':'تصویر منتخب کریں',
+    'JPG, PNG or WEBP · Use a clear, front-facing photo':'JPG، PNG یا WEBP · سامنے سے لی گئی صاف تصویر منتخب کریں',
+    '2. Photo settings':'2. تصویر کی ترتیبات','Print layout':'پرنٹ لے آؤٹ','Photo enhancement':'تصویر کی بہتری',
+    'Free basic enhancement':'مفت بنیادی بہتری','No enhancement':'بہتری نہیں','Background colour':'پس منظر کا رنگ',
+    'White':'سفید','Red':'سرخ','Blue':'نیلا','Green':'سبز','Yellow':'پیلا','Light grey':'ہلکا سرمئی',
+    'Keep original background':'اصل پس منظر رکھیں','Choose custom colour':'اپنا رنگ منتخب کریں',
+    'Make passport sheet':'پاسپورٹ شیٹ بنائیں','Reset':'ری سیٹ','3. Preview & download':'3. پیش نظارہ اور ڈاؤن لوڈ',
+    'Processed passport photo':'تیار شدہ پاسپورٹ تصویر','Print sheet':'شیٹ پرنٹ کریں',
+    'Download print JPG':'پرنٹ JPG ڈاؤن لوڈ کریں','Download print PDF':'پرنٹ PDF ڈاؤن لوڈ کریں',
+    'Email address':'ای میل ایڈریس','Password':'پاس ورڈ','Create account':'اکاؤنٹ بنائیں','Login':'لاگ اِن',
+    'Resend verification email':'تصدیقی ای میل دوبارہ بھیجیں','Logout':'لاگ آؤٹ',
+    'My activity history':'میری سرگرمی کی تاریخ','No activity yet.':'ابھی کوئی سرگرمی نہیں۔',
+    'Select gender':'جنس منتخب کریں','Select language':'زبان منتخب کریں','Your profile':'آپ کی پروفائل',
+    'Welcome back':'دوبارہ خوش آمدید','To enter the website, please create an account or log in. Verify your email address to unlock the studio.':'ویب سائٹ کھولنے کے لیے اکاؤنٹ بنائیں یا لاگ اِن کریں۔ اسٹوڈیو کھولنے کے لیے ای میل کی تصدیق کریں۔',
+    'Loading secure sign-in…':'محفوظ لاگ اِن لوڈ ہو رہا ہے…','Refresh history':'سرگرمی دوبارہ لوڈ کریں','Change photo':'تصویر تبدیل کریں',
+    'Male':'مرد','Female':'عورت','Other':'دیگر','Prefer not to say':'بتانا نہیں چاہتے',
+    'Hindi':'ہندی','Urdu':'اردو','Marathi':'مراٹھی','English':'انگریزی',
+    '6 photos · standard 32 × 42 mm':'6 تصاویر · معیاری 32 × 42 mm','8 photos · compact 25 × 35 mm':'8 تصاویر · مختصر 25 × 35 mm',
+    'Runs in your browser. No OpenAI API or enhancement fee.':'یہ آپ کے براؤزر میں چلتا ہے۔ کوئی اضافی API فیس نہیں۔',
+    'Black':'سیاہ','Face and pose landmarks help frame the head and shoulders. Eight copies use the smaller 25 × 35 mm format. Check the preview before printing.':'چہرے اور جسم کی پوزیشن سے تصویر کی درست فریمنگ ہوتی ہے۔ آٹھ تصاویر کے لیے چھوٹا 25 × 35 mm سائز استعمال ہوتا ہے۔ پرنٹ سے پہلے پیش نظارہ دیکھیں۔',
+    'Processed passport portrait':'تیار شدہ پاسپورٹ تصویر','6 × 4 inch landscape print sheet':'6 × 4 انچ لینڈ اسکیپ پرنٹ شیٹ',
+    'Actual print size: 6 × 4 inches (landscape) at 300 DPI':'اصل پرنٹ سائز: 300 DPI پر 6 × 4 انچ لینڈ اسکیپ',
+    'The sheet is landscape (6×4 inches). Eight compact 25×35 mm photos fit in a 4-column × 2-row layout. For 32×42 mm photos, select the 6-photo standard layout. Photo rules can differ by application; verify the required dimensions before printing.':'یہ شیٹ 6×4 انچ لینڈ اسکیپ ہے۔ اس میں 25×35 mm کی آٹھ تصاویر چار کالم اور دو قطاروں میں آتی ہیں۔ 32×42 mm کے لیے چھ تصاویر والا معیاری لے آؤٹ منتخب کریں۔ درخواست کے اصول مختلف ہو سکتے ہیں، اس لیے پرنٹ سے پہلے سائز چیک کریں۔',
+    'Background removal and passport photo processing run through the configured services on your local server.':'بیک گراؤنڈ ہٹانے اور پاسپورٹ تصویر کی پروسیسنگ کے لیے آپ کے لوکل سرور کی خدمات استعمال ہوتی ہیں۔',
+    'Print-size note:':'پرنٹ سائز نوٹ:','Photo rules can differ by application; verify the required dimensions before printing.':'مختلف درخواستوں کے لیے تصویر کے اصول مختلف ہو سکتے ہیں؛ پرنٹ سے پہلے مطلوبہ سائز چیک کریں۔',
+    'Photo ready.':'تصویر تیار ہے۔','No photo selected.':'کوئی تصویر منتخب نہیں کی گئی۔',
+    'Profile saved successfully. Returning to Home…':'پروفائل محفوظ ہو گئی۔ ہوم پیج پر واپس جا رہے ہیں…',
+    'Saving your profile…':'پروفائل محفوظ ہو رہی ہے…','Please log in again.':'براہ کرم دوبارہ لاگ اِن کریں۔',
+    'Profile save failed. Please run the included setup SQL and try again.':'پروفائل محفوظ نہیں ہوئی۔ سیٹ اپ مکمل کرکے دوبارہ کوشش کریں۔',
+    'Profile could not be loaded. Run the included database setup once.':'پروفائل لوڈ نہیں ہو سکی۔ براہ کرم سیٹ اپ ایک بار مکمل کریں۔'
+  }
+};
+function applyWebsiteLanguage(lang) {
+  const dict = translations[lang] || {};
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+
+  // Explicitly translate marked controls and restore English when switching back.
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (!el.dataset.spsOriginalLabel) el.dataset.spsOriginalLabel = key;
+    el.textContent = lang === 'en' ? el.dataset.spsOriginalLabel : (dict[key] || el.dataset.spsOriginalLabel);
+  });
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!node.__spsOriginalText) node.__spsOriginalText = node.nodeValue;
+    const original = node.__spsOriginalText.trim();
+    if (!original) continue;
+    if (lang === 'en') node.nodeValue = node.__spsOriginalText;
+    else if (dict[original]) node.nodeValue = node.__spsOriginalText.replace(original, dict[original]);
+  }
+  document.querySelectorAll('select option').forEach(el => {
+    if (!el.dataset.spsOriginalOption) el.dataset.spsOriginalOption = el.textContent;
+    const original = el.dataset.spsOriginalOption.trim();
+    el.textContent = lang === 'en' ? el.dataset.spsOriginalOption : (dict[original] || el.dataset.spsOriginalOption);
+  });
+  document.querySelectorAll('[placeholder]').forEach(el => {
+    if (!el.dataset.spsOriginalPlaceholder) el.dataset.spsOriginalPlaceholder = el.getAttribute('placeholder');
+    const original = el.dataset.spsOriginalPlaceholder;
+    el.setAttribute('placeholder', lang === 'en' ? original : (dict[original] || original));
+  });
+  document.getElementById('siteLanguage').value = lang;
+  localStorage.setItem('sps-site-language',lang);
+}
+function uiText(en) {
+  const lang = localStorage.getItem('sps-site-language') || 'en';
+  return (translations[lang] && translations[lang][en]) || en;
+}
+
+
+async function loadUserProfile() {
+  if (!passportSupabase || !passportUser) return;
+  const {data,error} = await passportSupabase.from('user_profiles').select('*').eq('user_id',passportUser.id).maybeSingle();
+  if (error) console.warn('Profile table unavailable; loading saved Supabase account metadata instead:', error.message);
+  // Older profile versions stored fields in Supabase Auth user_metadata. Use them as a fallback.
+  const meta = passportUser.user_metadata || {};
+  const profile = data || {};
+  const fullName = profile.full_name || meta.full_name || meta.name || '';
+  document.getElementById('profileEmail').textContent = passportUser.email || '';
+  document.getElementById('navUserName').textContent = fullName || passportUser.email || 'Profile';
+  const navAvatar=document.getElementById('navAvatar'); if(profile.profile_photo_url || meta.avatar_url){navAvatar.innerHTML='<img alt="" src="'+(profile.profile_photo_url || meta.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';} else {navAvatar.textContent=(fullName || passportUser.email || 'P').trim().charAt(0).toUpperCase();}
+  document.getElementById('pFullName').value = fullName;
+  document.getElementById('pMobile').value = profile.mobile_number || meta.mobile || '';
+  document.getElementById('pGender').value = profile.gender || meta.gender || '';
+  document.getElementById('pDob').value = profile.date_of_birth || meta.dob || '';
+  document.getElementById('pPreferredLanguage').value = profile.preferred_language || meta.language || '';
+  document.getElementById('pWebsiteLanguage').value = profile.website_language || meta.web_language || localStorage.getItem('sps-site-language') || 'en';
+  applyWebsiteLanguage(document.getElementById('pWebsiteLanguage').value);
+  document.getElementById('pCountry').value = profile.country || meta.country || 'India';
+  document.getElementById('pState').value = profile.state || meta.state || '';
+  document.getElementById('pCity').value = profile.city || meta.city || '';
+  document.getElementById('profileDisplayName').textContent = fullName || 'Your profile';
+  const avatar = document.getElementById('profileAvatar');
+  if (profile.profile_photo_url || meta.avatar_url) avatar.src = profile.profile_photo_url || meta.avatar_url;
+  else { avatar.removeAttribute('src'); avatar.alt = 'Profile photo'; }
+}
+async function openProfile() {
+  if (!passportUser || !userIsVerified(passportUser)) return;
+  profileStatus.textContent = '';
+  await loadUserProfile();
+  showView('profile');
+}
+document.getElementById('profilePhotoInput').addEventListener('change',e=>{
+  selectedProfilePhoto = e.target.files?.[0] || null;
+  if (selectedProfilePhoto) { const u=URL.createObjectURL(selectedProfilePhoto); document.getElementById('profileAvatar').src=u; const a=document.getElementById('navAvatar'); a.innerHTML='<img alt="" src="'+u+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'; }
+});
+document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
+  if (!passportSupabase || !passportUser) { profileStatus.textContent = uiText('Please log in again.'); return; }
+  const button = document.getElementById('saveProfileBtn');
+  button.disabled = true;
+  profileStatus.textContent = uiText('Saving your profile…');
+  try {
+    let photoUrl = document.getElementById('profileAvatar').getAttribute('src') || null;
+    if (selectedProfilePhoto) {
+      const ext = (selectedProfilePhoto.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const objectPath = `${passportUser.id}/profile-${Date.now()}.${ext}`;
+      const {error:uploadError} = await passportSupabase.storage.from('profile-photos').upload(objectPath,selectedProfilePhoto,{upsert:true,contentType:selectedProfilePhoto.type || 'image/jpeg'});
+      if (uploadError) {
+        // Keep profile saving even before the optional Storage bucket has been created.
+        photoUrl = await new Promise((resolve,reject)=>{
+          const reader = new FileReader();
+          reader.onerror = ()=>reject(new Error('Could not read profile photo.'));
+          reader.onload = ()=>{
+            const img = new Image();
+            img.onerror = ()=>reject(new Error('Could not process profile photo.'));
+            img.onload = ()=>{
+              const scale = Math.min(1, 640 / Math.max(img.width,img.height));
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1,Math.round(img.width*scale));
+              canvas.height = Math.max(1,Math.round(img.height*scale));
+              canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+              resolve(canvas.toDataURL('image/jpeg',0.72));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(selectedProfilePhoto);
+        });
+      } else {
+        photoUrl = passportSupabase.storage.from('profile-photos').getPublicUrl(objectPath).data.publicUrl;
+      }
+    }
+    const row = {
+      user_id:passportUser.id,
+      full_name:document.getElementById('pFullName').value.trim(),
+      mobile_number:document.getElementById('pMobile').value.trim(),
+      gender:document.getElementById('pGender').value,
+      date_of_birth:document.getElementById('pDob').value || null,
+      preferred_language:document.getElementById('pPreferredLanguage').value,
+      website_language:document.getElementById('pWebsiteLanguage').value,
+      country:document.getElementById('pCountry').value.trim(),
+      state:document.getElementById('pState').value.trim(),
+      city:document.getElementById('pCity').value.trim(),
+      profile_photo_url:photoUrl,
+      updated_at:new Date().toISOString()
+    };
+    const {error} = await passportSupabase.from('user_profiles').upsert(row,{onConflict:'user_id'});
+    if (error) {
+      const {error:metadataError} = await passportSupabase.auth.updateUser({data:{
+        full_name:row.full_name,mobile:row.mobile_number,gender:row.gender,dob:row.date_of_birth,
+        language:row.preferred_language,web_language:row.website_language,country:row.country,
+        state:row.state,city:row.city,avatar_url:row.profile_photo_url
+      }});
+      if (metadataError) throw error;
+    }
+    document.getElementById('profileDisplayName').textContent = row.full_name || 'Your profile';
+    document.getElementById('navUserName').textContent = row.full_name || passportUser.email || 'Profile';
+    profileStatus.textContent = uiText('Profile saved successfully. Returning to Home…');
+    selectedProfilePhoto = null;
+    setTimeout(()=>showView('home'),1100);
+  } catch (error) {
+    console.error('Profile save failed:',error);
+    profileStatus.textContent = uiText('Could not save your profile. Please check the one-time setup and try again.');
+  } finally { button.disabled = false; }
+});
+
+const savedSiteLang=localStorage.getItem('sps-site-language') || 'en'; applyWebsiteLanguage(savedSiteLang);
+initPassportAccount();
+
 </script>
 </body>
 </html>

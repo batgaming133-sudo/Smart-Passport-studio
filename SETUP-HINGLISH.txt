@@ -1,0 +1,16 @@
+SMART PASSPORT STUDIO - SUPABASE SHOPKEEPER PHASE 4
+
+1. Apni existing .env file ko preserve karein; overwrite na karein.
+2. .env mein ye values ek baar set karein: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
+3. SUPABASE_SERVICE_ROLE_KEY Supabase Dashboard > Project Settings > API se milegi. Ye secret key sirf private server .env mein rakhein. Browser/public folder mein kabhi nahi. Ye ek server-level setup hai, har Shopkeeper ke liye alag key nahi.
+4. Aapne corrected SQL already successfully run kiya hai, isliye bina zarurat SQL dobara run na karein.
+5. npm install (sirf agar dependencies missing hon), phir npm start.
+6. http://localhost:3000/shopkeeper-login.html kholein. Register as Shopkeeper mein username, email, password dein.
+7. Email verification enabled ho to email verify karke login karein. Login mein email ya username use kar sakte hain.
+8. Shopkeeper dashboard protected hai. Existing Customer Login aur Passport Studio pages preserve kiye gaye hain.
+
+IMPORTANT: Service-role key secret hai. Is ZIP mein .env ya koi secret key include nahi ki gayi. Current order queue local JSON file par based hai; public multi-shop deployment se pehle per-shop order isolation, persistent sessions, HTTPS aur rate limiting add karna hoga.
+
+
+PHASE 5 UPDATE - EXISTING CUSTOMER ACCOUNT
+Shopkeeper banne ke liye naya Supabase account create nahi hota. Register as Shopkeeper tab mein username + existing account ka email + existing account ka password daalein. Successful sign-in ke baad isi user profile ka account_type shopkeeper ho jayega. Isliye pehle se verified Customer email par naya verification email nahi bheja jayega. Username login ke liye server .env mein SUPABASE_SERVICE_ROLE_KEY configured rehna chahiye.

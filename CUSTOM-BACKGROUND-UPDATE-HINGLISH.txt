@@ -1,0 +1,18 @@
+SMART PASSPORT STUDIO - CUSTOM BACKGROUND COLOUR UPDATE
+
+What's added:
+- Custom colour picker.
+- HEX code entry (example: #ADD8E6).
+- Live colour swatch and HEX label.
+- Picker and HEX field stay in sync.
+- Custom HEX background is used in the processed photo and the JPG/PDF print sheet.
+- Saved custom HEX settings are restored when the user signs in again.
+
+How to replace:
+1. Stop the running Smart Passport Studio server.
+2. Make a backup copy of your current project folder.
+3. Extract this ZIP into your existing project location and choose Replace files if Windows asks.
+4. Do NOT delete or overwrite your existing .env file; it contains your private API credentials.
+5. Start the project again using your usual start.bat file.
+
+The ZIP intentionally excludes .env and the local .venv folder. Your existing .env must remain in place.

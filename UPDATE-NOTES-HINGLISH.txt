@@ -1,0 +1,37 @@
+SMART PASSPORT STUDIO – UPDATE
+
+Is update mein:
+1. Profile details ab user_profiles table mein account ke saath save/load hoti hain.
+2. Profile photo ke liye profile-photos storage bucket create hota hai.
+3. Save Changes successful hone par website Home page par wapas aati hai.
+4. Profile page aur top navigation dono mein Website Language selector hai: English, Hindi, Urdu.
+5. Website ke save/error messages mein database provider ka naam nahi dikhaya jayega.
+6. Purana photo editor aur login flow preserve kiya gaya hai.
+
+INSTALL:
+1. Current project folder ka backup bana lo.
+2. ZIP extract karke project files replace karo.
+3. Apni existing .env file ko bilkul safe rakho. Is ZIP mein .env intentionally include nahi hai.
+4. Supabase Dashboard > SQL Editor kholo.
+5. Is ZIP ke supabase_setup.sql ka poora code run karo. Isse user_profiles table, security policies aur profile-photos bucket create honge.
+6. Pehli baar setup.bat chalao. Python environment aur packages install hone do.
+7. Uske baad start.bat chalao, browser mein Ctrl + F5 karo.
+8. Profile kholkar details save karke check karo. Save successful hone par Home page khul jayega.
+
+IMPORTANT:
+- SQL setup ek baar run karna zaroori hai. Iske bina purana "Bucket not found" error solve nahi hoga.
+- Purani profile details tabhi wapas aa sakti hain jab woh pehle se database ya browser storage mein available hon. Agar purane data ka backup nahi hai, to fields dobara bharni pad sakti hain.
+- Real account par test karne se pehle backup zaroor rakho.
+
+
+LATEST PROFILE + LANGUAGE FIX (30-12-2026)
+1. Profile photo upload ab Storage bucket missing hone par bhi profile save ko block nahi karega. Photo resize/compress hokar Supabase profile metadata me fallback save hogi.
+2. Profile details user_profiles table me upsert hongi. Agar table setup nahi hua, app Supabase Auth metadata me details save karega aur dobara load kar sakega.
+3. Purane Auth metadata se name/mobile/gender/DOB/language/address fields load honge.
+4. Website language selector English/Hindi/Urdu me switch karega; marked page headings/buttons bhi translate honge.
+5. Supabase URL aur publishable key public client config me hain. Secret keys ko kabhi public folder me mat rakhein.
+
+IMPORTANT:
+- Is ZIP me .env jaan-boojhkar include nahi ki gayi (security). Apne existing project ka .env file backup karke naye folder me wapas copy karein.
+- node_modules aur .venv include nahi hain. Project folder me npm install chalayein, phir npm start.
+- Supabase SQL setup optional table + Storage bucket create karta hai. Agar user_profiles table pehle se nahi bana, Supabase SQL Editor me supabase_setup.sql ek baar run karein.

@@ -1,0 +1,26 @@
+SMART PASSPORT STUDIO - SCAN TO PRINT UPDATE
+
+This package is based on the uploaded Smart Passport Studio project.
+The existing source files, including the Home, Studio, Profile, Supabase configuration,
+server, SQL setup, and project documentation, have been retained. The Home page now
+contains the Scan to Print section immediately below the Welcome banner.
+
+IMPORTANT:
+1. This update does not include your private .env file. Keep your existing .env safe and
+   copy it into this project folder after extracting, if it is not already there.
+2. node_modules and .venv were excluded to keep the ZIP smaller. Install dependencies
+   using npm install in the project folder if needed.
+3. Scan to Print is currently a front-end interface. File selection, print settings,
+   summary, validation, QR display, and link copy are included.
+4. The QR currently opens the same page URL. Real customer-to-shop upload sessions,
+   order storage, payment, shopkeeper dashboard, and automatic printing still require
+   backend endpoints and a shop-side printing application. No fake successful order
+   submission is shown.
+5. Existing Supabase/profile configuration and other source files were retained as
+   provided in the uploaded archive. No private .env values are reproduced here.
+
+Run:
+  npm install
+  npm start
+
+Then open the local URL configured by the existing server (commonly http://localhost:3000).
