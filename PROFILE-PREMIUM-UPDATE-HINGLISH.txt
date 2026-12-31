@@ -1,0 +1,16 @@
+SMART PASSPORT STUDIO - PREMIUM PROFILE UPDATE
+
+Included in this update:
+1. One shared Profile page for customer and Shopkeeper accounts.
+2. Shopkeeper profile loads from the existing Shopkeeper login session; no second profile/login is introduced.
+3. Premium gold crown, circular portrait frame and Shopkeeper crest above the account name on desktop and mobile.
+4. Personal profile fields remain on the same page.
+5. Shopkeeper-only Shop Name editing and Payment QR preview/replacement are included in the same profile.
+6. Existing registration fields remain: Full Name, Email ID, Password, Shop Name and Upload Payment QR Code.
+7. Shopkeeper badge appears in the global navigation only after a Shopkeeper session is detected.
+8. Existing desktop page layouts outside the shared navigation/profile implementation are not redesigned.
+
+SECURITY / PACKAGE NOTE:
+Runtime customer print uploads and the local print-orders.json data file are intentionally not bundled. The uploaded ZIP contained a customer document image (Aadhaar-related print file). The server recreates the print-uploads folder automatically, and print-orders.json is initialized empty when needed. This prevents private customer documents/order data from being redistributed in the project ZIP.
+
+Before deploying, keep your real .env file private and configure SUPABASE_SERVICE_ROLE_KEY on the server. Never upload .env or service-role keys to GitHub.

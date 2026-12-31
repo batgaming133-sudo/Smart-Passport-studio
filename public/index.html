@@ -72,21 +72,30 @@ header{background:linear-gradient(115deg,rgba(10,25,65,.76),rgba(49,94,251,.52))
 @media(max-width:650px){.topbar nav{gap:7px}.nav-btn{padding:9px 12px;font-size:12px}}
 nav .nav-btn{white-space:nowrap}.shopkeeper-nav-btn{background:linear-gradient(110deg,#6d42f5,#982de8)!important;border:1px solid #ffffff70!important;color:#fff!important;box-shadow:0 6px 18px #7c3aed55}.shopkeeper-nav-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.shop-extra-nav{font-size:12px!important}@media(max-width:900px){header .topbar{align-items:flex-start}header nav{flex-wrap:wrap;justify-content:flex-end}}
 select#siteLanguage option{background:#fff!important;color:#17233b!important;font-weight:600}
+/* Home-page mobile header only: keep desktop header rules unchanged. */
+.home-mobile-menu{display:none}
+.home-nav-main,.home-nav-account{display:contents}
+@media(max-width:650px){
+ .home-site-header .topbar{display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:9px;padding:12px 14px}
+ .home-site-header .brand{min-width:0;font-size:clamp(15px,4vw,18px);white-space:nowrap}
+ .home-mobile-menu{display:flex;align-items:center;justify-content:center;width:42px;height:40px;border:1px solid #ffffff65;border-radius:10px;background:#ffffff16;color:#fff;font-size:22px;font-weight:800;cursor:pointer}
+ .home-site-header #homeSiteNav{grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:9px;min-width:0}
+ .home-nav-main,.home-nav-account{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;width:100%;min-width:0}
+ .home-nav-main .nav-btn{flex:1 1 0;min-width:0;text-align:center;padding:9px 5px;font-size:clamp(10px,2.8vw,12px)}
+ .home-nav-account{justify-content:space-between;gap:7px}
+ .home-nav-account .shopkeeper-nav-btn{flex:0 1 auto;padding:9px 10px;font-size:11px}
+ .home-nav-account #siteLanguage{flex:0 0 100px;min-width:0;padding:9px 8px;font-size:11px}
+ .home-nav-account #navUser{flex:1 1 auto;min-width:0;justify-content:flex-end;font-size:11px;gap:5px}
+ .home-nav-account #navUserName{max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .home-nav-account .nav-avatar{width:30px;height:30px;flex:0 0 30px}
+ #openStudioBtn{display:none!important}
+ .home-site-header.nav-collapsed #homeSiteNav{display:none}
+}
 </style>
 </head>
 <body class="sps-glass-page">
-<header><div class="wrap topbar"><div class="brand">SMART <span>PASSPORT</span> STUDIO</div><nav><button class="nav-btn" id="homeNav">Home</button><button class="nav-btn" id="studioNav">Studio</button><button class="nav-btn" id="profileNav">Profile</button><a class="nav-btn" href="/feedback.html" style="text-decoration:none">Feedback</a><a class="nav-btn shopkeeper-nav-btn" href="/shopkeeper-login.html" id="shopkeeperNav">🏪 Shopkeeper</a><select id="siteLanguage" aria-label="Website language"><option value="en">English</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option></select><span id="navUser" class="nav-user"><span class="nav-avatar" id="navAvatar">P</span><span id="navUserName">Profile</span></span></nav></div></header>
+<header class="home-site-header"><div class="wrap topbar"><div class="brand">SMART <span>PASSPORT</span> STUDIO</div><button type="button" class="home-mobile-menu" id="homeMobileMenu" aria-label="Toggle navigation" aria-expanded="true">✕</button><nav id="homeSiteNav"><div class="home-nav-main"><button class="nav-btn" id="homeNav">Home</button><button class="nav-btn" id="studioNav">Studio</button><button class="nav-btn" id="profileNav">Profile</button><a class="nav-btn" href="/feedback.html" style="text-decoration:none">Feedback</a></div><div class="home-nav-account"><a class="nav-btn shopkeeper-nav-btn" href="/shopkeeper-login.html" id="shopkeeperNav">🏪 Shopkeeper</a><select id="siteLanguage" aria-label="Website language"><option value="en">English</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option></select><span id="navUser" class="nav-user"><span class="nav-avatar" id="navAvatar">P</span><span id="navUserName">Profile</span></span></div></nav></div></header>
 <section id="homeView" class="view hidden"><div class="home-welcome"><h1 data-i18n="Welcome">Welcome</h1></div><div class="home-cards-row"><div class="home-card"><div class="home-icon"><img src="/assets/passport-studio-icon.svg" alt="Passport photo studio icon"></div><h2 data-i18n="Smart Passport Studio">Smart Passport Studio</h2><p data-i18n="Create and print passport-size photos.">Create and print passport-size photos.</p><button class="btn" id="openStudioBtn" data-i18n="Open Studio">Open Studio</button></div><div class="home-card scan-home-card"><div class="home-icon"><img src="/assets/scan-print-icon.svg" alt="Scan and print icon"></div><h2>Scan to Print</h2><p>Upload PDF or photos and send a print request to the shop.</p><a class="btn" href="/scan-to-print.html">Open Scan to Print</a></div></div></section>
-<section id="profileView" class="view hidden"><div class="profile-card"><div class="profile-head"><div><h1 data-i18n="My Profile">My Profile</h1><p data-i18n="Manage your personal details">Manage your personal details</p></div><button class="btn secondary" id="profileBackHome" data-i18n="Back to Home">Back to Home</button></div><div class="profile-identity"><img id="profileAvatar" alt="Profile photo"><div><strong id="profileDisplayName">Your profile</strong><div id="profileEmail"></div><label class="btn secondary upload-profile-label" for="profilePhotoInput" data-i18n="Upload Custom Photo">Upload Custom Photo</label><input id="profilePhotoInput" type="file" accept="image/*" class="hidden"></div></div><div class="profile-fields">
-<div class="field"><label for="pFullName" data-i18n="Full Name">Full Name</label><input id="pFullName" placeholder="Full Name"></div>
-<div class="field"><label for="pMobile" data-i18n="Mobile Number">Mobile Number</label><input id="pMobile" placeholder="Mobile Number"></div>
-<div class="field"><label for="pGender" data-i18n="Gender">Gender</label><select id="pGender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
-<div class="field"><label for="pDob" data-i18n="Date of Birth">Date of Birth</label><input id="pDob" type="date"></div>
-<div class="field"><label for="pPreferredLanguage" data-i18n="Preferred Language">Preferred Language</label><select id="pPreferredLanguage"><option value="">Select language</option><option>English</option><option>Hindi</option><option>Urdu</option><option>Marathi</option></select></div>
-<div class="field"><label for="pWebsiteLanguage" data-i18n="Website Language">Website Language</label><select id="pWebsiteLanguage"><option value="en">English</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option></select></div>
-<div class="field"><label for="pCountry" data-i18n="Country">Country</label><input id="pCountry" placeholder="Country"></div>
-<div class="field"><label for="pState" data-i18n="State">State</label><input id="pState" placeholder="State"></div>
-<div class="field"><label for="pCity" data-i18n="City">City</label><input id="pCity" placeholder="City"></div></div><div class="actions"><button class="btn" id="saveProfileBtn" data-i18n="Save Changes">Save Changes</button><span id="profileStatus" class="status" role="status"></span></div></div></section>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <section class="panel" id="accountPanel">
     <div class="gate-brand">SMART PASSPORT STUDIO</div>
@@ -607,7 +616,8 @@ async function updateAccountView() {
     document.getElementById('signedInAs').textContent = 'Signed in and email verified: ' + passportUser.email;
     accountMessage('Welcome!');
     document.getElementById('navUserName').textContent = passportUser.email || 'Profile'; document.getElementById('navAvatar').textContent = (passportUser.email || 'P').charAt(0).toUpperCase();
-    showView('home');
+    const returnView = new URLSearchParams(location.search).get('spsView');
+    if (returnView === 'studio') { showView('studio'); history.replaceState(null,'',location.pathname); } else { showView('home'); if (returnView) history.replaceState(null,'',location.pathname); }
     await loadUserProfile();
     await loadPassportHistory();
     restorePassportSettings();
@@ -706,25 +716,19 @@ function restorePassportSettings() {
 // Home, profile persistence, and whole-site language selector.
 const homeView = document.getElementById('homeView');
 const studioView = document.getElementById('studioView');
-const profileView = document.getElementById('profileView');
-const profileStatus = document.getElementById('profileStatus');
-let selectedProfilePhoto = null;
 function showView(which) {
   homeView.classList.toggle('hidden', which !== 'home');
   studioView.classList.toggle('hidden', which !== 'studio');
-  profileView.classList.toggle('hidden', which !== 'profile');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  const active = which === 'home' ? 'homeNav' : which === 'studio' ? 'studioNav' : 'profileNav';
+  const active = which === 'home' ? 'homeNav' : 'studioNav';
   document.getElementById(active)?.classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 document.getElementById('homeNav').addEventListener('click',()=>showView('home'));
 document.getElementById('studioNav').addEventListener('click',()=>showView('studio'));
-document.getElementById('profileNav').addEventListener('click',()=>openProfile());
+document.getElementById('profileNav').addEventListener('click',()=>{try{const view=studioView.classList.contains('hidden')?'home':'studio';sessionStorage.setItem('sps-profile-return-url',view==='studio'?'/?spsView=studio':'/');}catch(_e){}location.href='/profile.html';});
 document.getElementById('openStudioBtn').addEventListener('click',()=>showView('studio'));
-document.getElementById('profileBackHome').addEventListener('click',()=>showView('home'));
 document.getElementById('siteLanguage').addEventListener('change', e => { applyWebsiteLanguage(e.target.value); const p=document.getElementById('pWebsiteLanguage'); if(p) p.value=e.target.value; });
-document.getElementById('pWebsiteLanguage').addEventListener('change', e => { applyWebsiteLanguage(e.target.value); });
 
 const translations = {
   hi: {
@@ -844,113 +848,25 @@ function uiText(en) {
 
 async function loadUserProfile() {
   if (!passportSupabase || !passportUser) return;
-  const {data,error} = await passportSupabase.from('user_profiles').select('*').eq('user_id',passportUser.id).maybeSingle();
-  if (error) console.warn('Profile table unavailable; loading saved Supabase account metadata instead:', error.message);
-  // Older profile versions stored fields in Supabase Auth user_metadata. Use them as a fallback.
+  const {data,error} = await passportSupabase.from('user_profiles').select('full_name,profile_photo_url').eq('user_id',passportUser.id).maybeSingle();
+  if (error) console.warn('Could not load profile navigation details:', error.message);
   const meta = passportUser.user_metadata || {};
-  const profile = data || {};
-  const fullName = profile.full_name || meta.full_name || meta.name || '';
-  document.getElementById('profileEmail').textContent = passportUser.email || '';
-  document.getElementById('navUserName').textContent = fullName || passportUser.email || 'Profile';
-  const navAvatar=document.getElementById('navAvatar'); if(profile.profile_photo_url || meta.avatar_url){navAvatar.innerHTML='<img alt="" src="'+(profile.profile_photo_url || meta.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';} else {navAvatar.textContent=(fullName || passportUser.email || 'P').trim().charAt(0).toUpperCase();}
-  try{localStorage.setItem('sps-nav-profile',JSON.stringify({name:fullName||passportUser.email||'Profile',photo:profile.profile_photo_url||meta.avatar_url||''}));}catch(_e){}
-  document.getElementById('pFullName').value = fullName;
-  document.getElementById('pMobile').value = profile.mobile_number || meta.mobile || '';
-  document.getElementById('pGender').value = profile.gender || meta.gender || '';
-  document.getElementById('pDob').value = profile.date_of_birth || meta.dob || '';
-  document.getElementById('pPreferredLanguage').value = profile.preferred_language || meta.language || '';
-  document.getElementById('pWebsiteLanguage').value = profile.website_language || meta.web_language || localStorage.getItem('sps-site-language') || 'en';
-  applyWebsiteLanguage(document.getElementById('pWebsiteLanguage').value);
-  document.getElementById('pCountry').value = profile.country || meta.country || 'India';
-  document.getElementById('pState').value = profile.state || meta.state || '';
-  document.getElementById('pCity').value = profile.city || meta.city || '';
-  document.getElementById('profileDisplayName').textContent = fullName || 'Your profile';
-  const avatar = document.getElementById('profileAvatar');
-  if (profile.profile_photo_url || meta.avatar_url) avatar.src = profile.profile_photo_url || meta.avatar_url;
-  else { avatar.removeAttribute('src'); avatar.alt = 'Profile photo'; }
+  const row = data || {};
+  const fullName = row.full_name || meta.full_name || meta.name || passportUser.email || 'Profile';
+  const photo = row.profile_photo_url || meta.avatar_url || meta.profile_photo_url || localStorage.getItem('sps-profile-photo-'+passportUser.id) || '';
+  const nameEl=document.getElementById('navUserName');
+  const avatarEl=document.getElementById('navAvatar');
+  if(nameEl) nameEl.textContent=fullName;
+  if(avatarEl){if(photo) avatarEl.innerHTML='<img alt="" src="'+photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';else avatarEl.textContent=fullName.trim().charAt(0).toUpperCase();}
+  try{localStorage.setItem('sps-nav-profile',JSON.stringify({name:fullName,photo}));}catch(_e){}
 }
-async function openProfile() {
-  if (!passportUser || !userIsVerified(passportUser)) return;
-  profileStatus.textContent = '';
-  await loadUserProfile();
-  showView('profile');
-}
-document.getElementById('profilePhotoInput').addEventListener('change',e=>{
-  selectedProfilePhoto = e.target.files?.[0] || null;
-  if (selectedProfilePhoto) { const u=URL.createObjectURL(selectedProfilePhoto); document.getElementById('profileAvatar').src=u; const a=document.getElementById('navAvatar'); a.innerHTML='<img alt="" src="'+u+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'; }
-});
-document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
-  if (!passportSupabase || !passportUser) { profileStatus.textContent = uiText('Please log in again.'); return; }
-  const button = document.getElementById('saveProfileBtn');
-  button.disabled = true;
-  profileStatus.textContent = uiText('Saving your profile…');
-  try {
-    let photoUrl = document.getElementById('profileAvatar').getAttribute('src') || null;
-    if (selectedProfilePhoto) {
-      const ext = (selectedProfilePhoto.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
-      const objectPath = `${passportUser.id}/profile-${Date.now()}.${ext}`;
-      const {error:uploadError} = await passportSupabase.storage.from('profile-photos').upload(objectPath,selectedProfilePhoto,{upsert:true,contentType:selectedProfilePhoto.type || 'image/jpeg'});
-      if (uploadError) {
-        // Keep profile saving even before the optional Storage bucket has been created.
-        photoUrl = await new Promise((resolve,reject)=>{
-          const reader = new FileReader();
-          reader.onerror = ()=>reject(new Error('Could not read profile photo.'));
-          reader.onload = ()=>{
-            const img = new Image();
-            img.onerror = ()=>reject(new Error('Could not process profile photo.'));
-            img.onload = ()=>{
-              const scale = Math.min(1, 640 / Math.max(img.width,img.height));
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.max(1,Math.round(img.width*scale));
-              canvas.height = Math.max(1,Math.round(img.height*scale));
-              canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-              resolve(canvas.toDataURL('image/jpeg',0.72));
-            };
-            img.src = reader.result;
-          };
-          reader.readAsDataURL(selectedProfilePhoto);
-        });
-      } else {
-        photoUrl = passportSupabase.storage.from('profile-photos').getPublicUrl(objectPath).data.publicUrl;
-      }
-    }
-    const row = {
-      user_id:passportUser.id,
-      full_name:document.getElementById('pFullName').value.trim(),
-      mobile_number:document.getElementById('pMobile').value.trim(),
-      gender:document.getElementById('pGender').value,
-      date_of_birth:document.getElementById('pDob').value || null,
-      preferred_language:document.getElementById('pPreferredLanguage').value,
-      website_language:document.getElementById('pWebsiteLanguage').value,
-      country:document.getElementById('pCountry').value.trim(),
-      state:document.getElementById('pState').value.trim(),
-      city:document.getElementById('pCity').value.trim(),
-      profile_photo_url:photoUrl,
-      updated_at:new Date().toISOString()
-    };
-    const {error} = await passportSupabase.from('user_profiles').upsert(row,{onConflict:'user_id'});
-    if (error) {
-      const {error:metadataError} = await passportSupabase.auth.updateUser({data:{
-        full_name:row.full_name,mobile:row.mobile_number,gender:row.gender,dob:row.date_of_birth,
-        language:row.preferred_language,web_language:row.website_language,country:row.country,
-        state:row.state,city:row.city,avatar_url:row.profile_photo_url
-      }});
-      if (metadataError) throw error;
-    }
-    document.getElementById('profileDisplayName').textContent = row.full_name || 'Your profile';
-    document.getElementById('navUserName').textContent = row.full_name || passportUser.email || 'Profile';
-    profileStatus.textContent = uiText('Profile saved successfully. Returning to Home…');
-    selectedProfilePhoto = null;
-    setTimeout(()=>showView('home'),1100);
-  } catch (error) {
-    console.error('Profile save failed:',error);
-    profileStatus.textContent = uiText('Could not save your profile. Please check the one-time setup and try again.');
-  } finally { button.disabled = false; }
-});
 
 const savedSiteLang=localStorage.getItem('sps-site-language') || 'en'; applyWebsiteLanguage(savedSiteLang);
 initPassportAccount();
 
+</script>
+<script>
+(()=>{const b=document.getElementById('homeMobileMenu'),h=document.querySelector('.home-site-header');if(!b||!h)return;b.addEventListener('click',()=>{const collapsed=h.classList.toggle('nav-collapsed');b.setAttribute('aria-expanded',String(!collapsed));b.textContent=collapsed?'☰':'✕';});})();
 </script>
 </body>
 </html>

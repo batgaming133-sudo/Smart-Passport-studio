@@ -42,3 +42,14 @@ FEEDBACK SCREENSHOT / FILE UPLOAD UPDATE
 - The support email contains signed attachment links valid for 7 days.
 - Ensure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are configured in the private server environment. Never put the service-role key in public browser files.
 - All non-home public pages now show a Back to Home control. Glass styling applies to public pages; Shopkeeper Dashboard and Order History remain non-glass.
+
+LATEST A-TO-Z UPDATE (31 DECEMBER 2026)
+- Home page mobile header is reorganized into a compact brand/menu row, a navigation row, and an account-controls row. Desktop home navigation remains unchanged.
+- Mobile home page hides only the lower Open Studio button; the Smart Passport Studio and Scan to Print cards remain.
+- Shopkeeper registration now accepts Full Name, Email ID, Password, Shop Name, and Payment QR image.
+- Customer Scan to Print displays the registered Shop Name after a Shop QR is scanned.
+- Scan to Print includes a Half Cut (2 copies per A4 page) option in the order settings.
+- Run the updated supabase_setup.sql once to add user_profiles.shop_name before using the new Shopkeeper registration.
+- Keep SUPABASE_SERVICE_ROLE_KEY private in the server .env / Render Environment. Never commit .env to GitHub.
+- This update stores the uploaded shop Payment QR only; it does not add customer payment collection or automatic payment verification.
+See A2Z-MOBILE-REGISTRATION-UPDATE-HINGLISH.txt for the exact change summary and deployment steps.

@@ -72,6 +72,9 @@ ADD COLUMN IF NOT EXISTS account_type text NOT NULL DEFAULT 'customer';
 ALTER TABLE public.user_profiles
 ADD COLUMN IF NOT EXISTS username text;
 
+ALTER TABLE public.user_profiles
+ADD COLUMN IF NOT EXISTS shop_name text;
+
 -- Validate account types
 ALTER TABLE public.user_profiles
 DROP CONSTRAINT IF EXISTS user_profiles_account_type_check;

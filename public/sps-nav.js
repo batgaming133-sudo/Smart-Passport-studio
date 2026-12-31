@@ -7,12 +7,32 @@
  let cached=null;try{cached=JSON.parse(localStorage.getItem('sps-nav-profile')||'null');}catch(_e){}
  const nav=`<header class="sps-global-header"><div class="sps-global-inner">
  <a class="sps-global-brand" href="/"><span aria-hidden="true">📷</span><span>SMART PASSPORT <span class="brand-accent">STUDIO</span></span></a>
- <nav class="sps-global-links" aria-label="Main navigation">
+ <button type="button" class="sps-mobile-menu-toggle" id="spsMobileMenuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="spsGlobalLinks">☰</button>
+ <nav class="sps-global-links" id="spsGlobalLinks" aria-label="Main navigation">
  <a href="/" class="${active(path==='/')}">Home</a><a href="/#studio">Studio</a><a href="/profile.html" class="${active(path==='/profile.html')}">Profile</a><a href="/feedback.html" class="${active(path==='/feedback.html')}">Feedback</a>${shopkeeperLink}
  <select class="sps-language" id="spsNavLanguage" aria-label="Website language"><option value="en">English</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option></select>
- <a href="/profile.html" class="sps-profile" aria-label="Open profile"><span class="sps-avatar" id="spsNavAvatar">P</span><span id="spsNavProfileText">Profile</span></a>
+ <a href="/profile.html" class="sps-profile" aria-label="Open profile"><span class="sps-avatar" id="spsNavAvatar">P</span><span class="sps-nav-profile-copy"><span id="spsNavProfileText">Profile</span><span id="spsNavShopkeeperBadge" class="sps-nav-shopkeeper-badge" hidden>🏪 Shopkeeper</span></span></a>
  <button type="button" id="spsNavLogout" style="display:none">Logout</button></nav></div></header>`;
  mount.innerHTML=nav;
+ const menuToggle=document.getElementById('spsMobileMenuToggle');
+ const navLinks=document.getElementById('spsGlobalLinks');
+ menuToggle.addEventListener('click',()=>{
+   const open=menuToggle.getAttribute('aria-expanded')!=='true';
+   menuToggle.setAttribute('aria-expanded',String(open));
+   menuToggle.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');
+   menuToggle.textContent=open?'✕':'☰';
+   navLinks.classList.toggle('sps-mobile-open',open);
+ });
+ navLinks.addEventListener('click',event=>{
+   const clickedLink=event.target.closest('a');
+   if(clickedLink){
+     try{const u=new URL(clickedLink.href,location.href);if(u.origin===location.origin&&u.pathname==='/profile.html'&&location.pathname!=='/profile.html'){sessionStorage.setItem('sps-profile-return-url',location.pathname+location.search+location.hash);}}catch(_e){}
+     menuToggle.setAttribute('aria-expanded','false');
+     menuToggle.setAttribute('aria-label','Open navigation menu');
+     menuToggle.textContent='☰';
+     navLinks.classList.remove('sps-mobile-open');
+   }
+ });
  const lang=document.getElementById('spsNavLanguage');
  const getLang=()=>{try{return localStorage.getItem('sps-site-language')||'en'}catch(_e){return 'en'}};
  lang.value=getLang();
@@ -54,7 +74,7 @@
  syncCustomerProfile();
  fetch('/api/shopkeeper/session',{cache:'no-store'}).then(r=>r.ok?r.json():{authenticated:false}).then(async session=>{
    if(!session.authenticated)return;
-   const logout=document.getElementById('spsNavLogout');logout.style.display='inline-flex';
+   const logout=document.getElementById('spsNavLogout');logout.style.display='inline-flex';const shopBadge=document.getElementById('spsNavShopkeeperBadge');if(shopBadge)shopBadge.hidden=false;
    logout.addEventListener('click',async()=>{try{await fetch('/api/shopkeeper/logout',{method:'POST'});}finally{location.href='/shopkeeper-login.html';}});
    try{
      const r=await fetch('/api/shopkeeper/me',{cache:'no-store'}),j=await r.json();

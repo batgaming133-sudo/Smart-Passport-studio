@@ -1,0 +1,26 @@
+SMART PASSPORT STUDIO — A TO Z CONFIRMED UPDATE
+
+Implemented in this build:
+1. Home page mobile header only: brand/menu row, Home/Studio/Profile/Feedback row, and Shopkeeper/Language/Profile row. Desktop home header layout is retained.
+2. The lower Open Studio button is hidden on mobile only. The Smart Passport Studio card and Scan to Print card remain. Desktop Open Studio button remains unchanged.
+3. New Shopkeeper Registration fields: Full Name, Email ID, Password, Shop Name, and Upload Your Payment QR Code.
+4. Registration creates a new Shopkeeper account through the server-side Supabase Admin API. The service-role key stays on the server and is never sent to the browser.
+5. Shop Name is stored in user_profiles.shop_name. When a customer opens or scans a Shop QR, Scan to Print loads and displays the registered shop name.
+6. Scan to Print keeps multiple document upload, Aadhaar Front + Back A4 sheet creation, Aadhaar/PAN/ID/Custom document choices, paper size, print side, Color/Black & White, copies, and adds Half Cut (2 copies per A4 page).
+7. Order records now retain the Half Cut selection.
+8. Existing Studio/photo-processing files and workflows were not intentionally changed.
+
+IMPORTANT SUPABASE SETUP:
+- Run the updated supabase_setup.sql in the Supabase SQL Editor. It adds the shop_name column to user_profiles.
+- Server registration and persistent Payment QR upload require SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the private server environment. SUPABASE_ANON_KEY should also be configured as shown in .env.example.
+- Never upload the real .env file or service-role key to GitHub.
+
+PAYMENT SCOPE:
+- This update stores the Shopkeeper's uploaded Payment QR image. It does NOT add customer checkout, automatic payment collection, or automatic payment verification.
+
+DESKTOP / MOBILE SCOPE:
+- Home page navigation and removal of the lower Open Studio button are mobile-only CSS changes.
+- The registration form is responsive on mobile and desktop.
+- Scan to Print controls remain available on desktop and mobile.
+
+After extracting, restart the server and hard-refresh the browser (Ctrl+Shift+R). Test registration with a new Email ID and a valid QR image.

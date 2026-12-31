@@ -94,9 +94,9 @@ app.post('/api/shopkeeper/login-by-username', express.json(), async (req, res) =
     const loginData = await login.json();
     const sid = crypto.randomBytes(32).toString('hex');
     let profile = { ...(user.user_metadata || {}) };
-    const profileRow = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(rows[0].user_id)}&account_type=eq.shopkeeper&select=username,full_name,profile_photo_url&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
+    const profileRow = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(rows[0].user_id)}&account_type=eq.shopkeeper&select=username,full_name,shop_name,profile_photo_url,mobile_number,gender,date_of_birth,preferred_language,website_language,country,state,city&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
     if (profileRow.ok) { const p = (await profileRow.json())[0] || {}; profile = { ...profile, ...p, avatar_url: p.profile_photo_url || profile.avatar_url }; }
-    shopSessions.set(sid, { userId: rows[0].user_id, createdAt: Date.now(), profile, accessToken: loginData.access_token || null });
+    shopSessions.set(sid, { userId: rows[0].user_id, email: user.email || null, createdAt: Date.now(), profile, accessToken: loginData.access_token || null });
     res.setHeader('Set-Cookie', `${SHOP_COOKIE}=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`);
     res.json({ ok: true });
   } catch { res.status(500).json({ error: 'Could not complete Shopkeeper login.' }); }
@@ -111,12 +111,12 @@ app.post('/api/shopkeeper/session', express.json(), async (req, res) => {
     const auth = await fetch(`${base}/auth/v1/user`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } });
     if (!auth.ok) return res.status(401).json({ error: 'Supabase login session expired. Please log in again.' });
     const user = await auth.json();
-    const profile = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(user.id)}&select=account_type,username,full_name,profile_photo_url`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } });
+    const profile = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(user.id)}&select=account_type,username,full_name,shop_name,profile_photo_url`, { headers: { apikey: anon, Authorization: `Bearer ${token}` } });
     if (!profile.ok) return res.status(403).json({ error: 'Shopkeeper profile is not set up. Run the updated Supabase SQL.' });
     const rows = await profile.json();
     if (rows[0]?.account_type !== 'shopkeeper') return res.status(403).json({ error: 'This account is not registered as a Shopkeeper.' });
     const sid = crypto.randomBytes(32).toString('hex');
-    shopSessions.set(sid, { userId: user.id, createdAt: Date.now(), profile: { ...(user.user_metadata || {}), ...(rows[0] || {}), avatar_url: rows[0]?.profile_photo_url || user.user_metadata?.avatar_url || null }, accessToken: token });
+    shopSessions.set(sid, { userId: user.id, email: user.email || null, createdAt: Date.now(), profile: { ...(user.user_metadata || {}), ...(rows[0] || {}), avatar_url: rows[0]?.profile_photo_url || user.user_metadata?.avatar_url || null }, accessToken: token });
     res.setHeader('Set-Cookie', `${SHOP_COOKIE}=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`);
     res.json({ ok: true });
   } catch { res.status(500).json({ error: 'Could not verify Supabase account.' }); }
@@ -134,10 +134,12 @@ app.get('/api/shopkeeper/me', requireShopkeeper, async (req, res) => {
       user_id: session.userId,
       username: metadata.username || null,
       full_name: metadata.full_name || metadata.name || null,
-      profile_photo_url: metadata.profile_photo_url || metadata.avatar_url || metadata.photo_url || null
+      shop_name: metadata.shop_name || null,
+      profile_photo_url: metadata.profile_photo_url || metadata.avatar_url || metadata.photo_url || null,
+      email: session.email || metadata.email || null
     };
     if (service) {
-      const r = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(session.userId)}&account_type=eq.shopkeeper&select=user_id,username,full_name,profile_photo_url&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
+      const r = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(session.userId)}&account_type=eq.shopkeeper&select=user_id,username,full_name,shop_name,profile_photo_url,mobile_number,gender,date_of_birth,preferred_language,website_language,country,state,city&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
       if (r.ok) {
         const rows = await r.json();
         if (rows.length) shopkeeper = { ...shopkeeper, ...rows[0] };
@@ -150,18 +152,20 @@ app.get('/api/shopkeeper/me', requireShopkeeper, async (req, res) => {
         const authMetadata = authData.user_metadata || {};
         shopkeeper.profile_photo_url = shopkeeper.profile_photo_url || authMetadata.avatar_url || authMetadata.profile_photo_url || null;
         shopkeeper.full_name = shopkeeper.full_name || authMetadata.full_name || authMetadata.name || null;
+        shopkeeper.shop_name = shopkeeper.shop_name || authMetadata.shop_name || null;
       }
     }
     // If the service-role key is not configured, use the access token from the verified login session
     // to read this user's own profile row through the public Supabase REST endpoint.
-    if ((!shopkeeper.profile_photo_url || !shopkeeper.full_name) && session.accessToken) {
+    if ((!shopkeeper.profile_photo_url || !shopkeeper.full_name || !shopkeeper.shop_name) && session.accessToken) {
       const anon = process.env.SUPABASE_ANON_KEY || 'sb_publishable_-LJR6urAVNOnmorVLkvouw_CpCQQjkM';
-      const own = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(session.userId)}&select=username,full_name,profile_photo_url&limit=1`, { headers: { apikey: anon, Authorization: `Bearer ${session.accessToken}` } });
+      const own = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(session.userId)}&select=username,full_name,shop_name,profile_photo_url,mobile_number,gender,date_of_birth,preferred_language,website_language,country,state,city&limit=1`, { headers: { apikey: anon, Authorization: `Bearer ${session.accessToken}` } });
       if (own.ok) {
         const row = (await own.json())[0] || {};
         shopkeeper.username = shopkeeper.username || row.username || null;
         shopkeeper.profile_photo_url = shopkeeper.profile_photo_url || row.profile_photo_url || null;
         shopkeeper.full_name = shopkeeper.full_name || row.full_name || null;
+        shopkeeper.shop_name = shopkeeper.shop_name || row.shop_name || null;
       }
     }
     res.json({ shopkeeper });
@@ -180,7 +184,9 @@ async function verifyProfileBearer(req) {
 }
 app.post('/api/profile/save', express.json({ limit: '64kb' }), async (req, res) => {
   try {
-    const { user, base } = await verifyProfileBearer(req);
+    const shop = shopSession(req);
+    const identity = shop ? { user: { id: shop.userId, user_metadata: shop.profile || {} }, base: process.env.SUPABASE_URL || 'https://zfpejqqfljlvizkasjbd.supabase.co' } : await verifyProfileBearer(req);
+    const { user, base } = identity;
     const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!service) return res.status(503).json({ error: 'Profile save needs SUPABASE_SERVICE_ROLE_KEY in the private server .env.' });
     const b = req.body || {};
@@ -198,6 +204,7 @@ app.post('/api/profile/save', express.json({ limit: '64kb' }), async (req, res) 
       updated_at: new Date().toISOString()
     };
     if (!row.full_name) return res.status(400).json({ error: 'Please enter your full name.' });
+    if (shop) row.shop_name = String(b.shop_name || '').trim().slice(0, 120);
     const headers = { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': 'application/json' };
     const lookup = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(user.id)}&select=user_id&limit=1`, { headers });
     if (!lookup.ok) return res.status(502).json({ error: 'Could not check the existing profile row.' });
@@ -207,23 +214,26 @@ app.post('/api/profile/save', express.json({ limit: '64kb' }), async (req, res) 
       response = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(user.id)}`, { method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify(row) });
     } else {
       const meta = user.user_metadata || {};
-      response = await fetch(`${base}/rest/v1/user_profiles`, { method: 'POST', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ ...row, user_id: user.id, account_type: meta.account_type === 'shopkeeper' ? 'shopkeeper' : 'customer', username: meta.username || null }) });
+      response = await fetch(`${base}/rest/v1/user_profiles`, { method: 'POST', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ ...row, user_id: user.id, account_type: shop || meta.account_type === 'shopkeeper' ? 'shopkeeper' : 'customer', username: meta.username || null }) });
     }
     if (!response.ok) {
       const detail = await response.text();
       return res.status(502).json({ error: `Supabase profile write failed: ${detail.slice(0, 500)}` });
     }
-    // Keep navigation/profile fallbacks in Auth metadata in sync with the DB row.
     const metadata = { ...(user.user_metadata || {}), full_name: row.full_name, mobile: row.mobile_number, gender: row.gender, dob: row.date_of_birth, language: row.preferred_language, web_language: row.website_language, country: row.country, state: row.state, city: row.city, avatar_url: row.profile_photo_url };
+    if (shop) metadata.shop_name = row.shop_name;
     const authUpdate = await fetch(`${base}/auth/v1/admin/users/${encodeURIComponent(user.id)}`, { method: 'PUT', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ user_metadata: metadata }) });
     if (!authUpdate.ok) return res.status(502).json({ error: 'Profile row saved, but Auth profile sync failed. Check service-role configuration.' });
+    if (shop) shop.profile = { ...(shop.profile || {}), ...metadata, shop_name: row.shop_name, profile_photo_url: row.profile_photo_url };
     res.json({ ok: true, profile: row });
   } catch (error) { res.status(error.status || 500).json({ error: error.message || 'Could not save profile.' }); }
 });
 const profilePhotoUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 }, fileFilter: (_req, file, cb) => cb(['image/jpeg','image/png','image/webp'].includes(file.mimetype) ? null : new Error('Only JPG, PNG or WEBP photos are supported.'), ['image/jpeg','image/png','image/webp'].includes(file.mimetype)) });
 app.post('/api/profile/photo', profilePhotoUpload.single('photo'), async (req, res) => {
   try {
-    const { user, base } = await verifyProfileBearer(req);
+    const shop = shopSession(req);
+    const identity = shop ? { user: { id: shop.userId }, base: process.env.SUPABASE_URL || 'https://zfpejqqfljlvizkasjbd.supabase.co' } : await verifyProfileBearer(req);
+    const { user, base } = identity;
     const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!service) return res.status(503).json({ error: 'Profile photo upload needs SUPABASE_SERVICE_ROLE_KEY in the private server .env.' });
     if (!req.file) return res.status(400).json({ error: 'Choose a JPG, PNG or WEBP photo.' });
@@ -386,7 +396,7 @@ app.post('/api/print-orders', printUpload.array('files', 10), async (req, res) =
       id: orderId, customerName: String(req.body.customerName || '').slice(0, 80),
       paperSize: String(req.body.paperSize || 'A4').slice(0, 30),
       printType: String(req.body.printType || 'Black & White').slice(0, 30),
-      printSide: String(req.body.printSide || 'Single Side').slice(0, 30), copies,
+      printSide: String(req.body.printSide || 'Single Side').slice(0, 30), halfCut: String(req.body.halfCut || '') === 'on', copies,
       instructions: String(req.body.instructions || '').slice(0, 500), shopkeeperId,
       status: 'pending', createdAt,
       files: uploadedFiles.map((f, index) => ({ ...f, url: `/api/print-orders/${encodeURIComponent(orderId)}/files/${index}` }))
@@ -489,6 +499,79 @@ async function ensurePaymentQrBucket(cfg) {
   if (!create.ok && create.status !== 409) throw new Error(`Supabase Storage bucket setup failed (${create.status}).`);
 }
 function paymentQrObjectPath(userId) { return `${encodeURIComponent(userId)}/payment-qr`; }
+
+// New Shopkeeper registration: create the Auth user and shop profile securely on the server.
+app.post('/api/shopkeeper/register', paymentQrUpload.single('qr'), async (req, res) => {
+  let createdUserId = null;
+  try {
+    const fullName = String(req.body?.fullName || '').trim().slice(0, 120);
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+    const shopName = String(req.body?.shopName || '').trim().slice(0, 120);
+    if (!fullName || !email || !password || !shopName || !req.file) {
+      return res.status(400).json({ error: 'Full Name, Email ID, Password, Shop Name and Payment QR image are required.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid Email ID.' });
+    if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    const cfg = supabaseStorageConfig();
+    if (!cfg) return res.status(503).json({ error: 'Shopkeeper registration needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY configured on the server.' });
+    const anon = process.env.SUPABASE_ANON_KEY || 'sb_publishable_-LJR6urAVNOnmorVLkvouw_CpCQQjkM';
+
+    const created = await fetch(`${cfg.base}/auth/v1/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: `Bearer ${cfg.key}` },
+      body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { full_name: fullName, account_type: 'shopkeeper', shop_name: shopName } })
+    });
+    const createdData = await created.json().catch(() => ({}));
+    if (!created.ok) {
+      const detail = String(createdData.msg || createdData.message || createdData.error_description || createdData.error || 'Could not create account.');
+      if (/already|registered|exists/i.test(detail)) return res.status(409).json({ error: 'This Email ID is already registered. Please use Login or another Email ID.' });
+      return res.status(400).json({ error: detail.slice(0, 220) });
+    }
+    const user = createdData.user || createdData;
+    createdUserId = user.id;
+    if (!createdUserId) throw new Error('Supabase did not return the new account ID.');
+
+    const profileSave = await fetch(`${cfg.base}/rest/v1/user_profiles?on_conflict=user_id`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ user_id: createdUserId, full_name: fullName, shop_name: shopName, account_type: 'shopkeeper', updated_at: new Date().toISOString() })
+    });
+    if (!profileSave.ok) throw new Error(`Account created, but Shop Profile could not be saved. Run the latest supabase_setup.sql (${profileSave.status}).`);
+
+    await ensurePaymentQrBucket(cfg);
+    const qrTarget = `${cfg.base}/storage/v1/object/${paymentQrBucket}/${paymentQrObjectPath(createdUserId)}`;
+    const qrSaved = await fetch(qrTarget, { method: 'POST', headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, 'Content-Type': req.file.mimetype, 'x-upsert': 'true' }, body: req.file.buffer });
+    if (!qrSaved.ok) throw new Error('Account created, but Payment QR could not be saved. Log in and upload it from Dashboard > Payment QR.');
+
+    const login = await fetch(`${cfg.base}/auth/v1/token?grant_type=password`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: anon }, body: JSON.stringify({ email, password })
+    });
+    const loginData = await login.json().catch(() => ({}));
+    if (!login.ok || !loginData.access_token) throw new Error('Account and QR were saved. Please log in with your new Email ID and Password.');
+    const sid = crypto.randomBytes(32).toString('hex');
+    shopSessions.set(sid, { userId: createdUserId, email, createdAt: Date.now(), profile: { full_name: fullName, shop_name: shopName, account_type: 'shopkeeper', email }, accessToken: loginData.access_token });
+    res.setHeader('Set-Cookie', `${SHOP_COOKIE}=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`);
+    return res.status(201).json({ ok: true, shopkeeper: { user_id: createdUserId, full_name: fullName, shop_name: shopName } });
+  } catch (error) {
+    return res.status(502).json({ error: error.message || 'Shopkeeper registration failed.' });
+  }
+});
+
+// Public, read-only shop name lookup used after a customer scans a Shop QR.
+app.get('/api/shop/public/:id', async (req, res) => {
+  try {
+    const shopId = String(req.params.id || '').trim();
+    if (!/^[0-9a-f-]{36}$/i.test(shopId)) return res.status(400).json({ error: 'Invalid Shop QR.' });
+    const cfg = supabaseStorageConfig();
+    if (!cfg) return res.status(503).json({ error: 'Shop details are temporarily unavailable.' });
+    const r = await fetch(`${cfg.base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(shopId)}&account_type=eq.shopkeeper&select=shop_name,full_name&limit=1`, { headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }, cache: 'no-store' });
+    if (!r.ok) return res.status(502).json({ error: 'Could not load shop details.' });
+    const rows = await r.json();
+    if (!rows.length) return res.status(404).json({ error: 'This Shop QR is not registered.' });
+    return res.json({ shopName: rows[0].shop_name || rows[0].full_name || 'Registered Shop' });
+  } catch { return res.status(502).json({ error: 'Could not load shop details.' }); }
+});
 async function hasCloudPaymentQr(userId) {
   const cfg = supabaseStorageConfig(); if (!cfg) return false;
   const r = await fetch(`${cfg.base}/storage/v1/object/${paymentQrBucket}/${paymentQrObjectPath(userId)}`, {

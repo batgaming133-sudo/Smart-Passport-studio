@@ -42,3 +42,25 @@
 .sps-global-links .sps-language{color:#fff!important;color-scheme:light!important;font-family:Arial,"Nirmala UI","Mangal",sans-serif!important}
 .sps-global-links .sps-language option{background:#fff!important;color:#17233b!important;font-weight:600;font-family:Arial,"Nirmala UI","Mangal",sans-serif!important;font-size:14px!important}
 .sps-global-links .sps-language optgroup{background:#fff!important;color:#17233b!important}
+
+
+/* Mobile-only compact header repair. Desktop rules above remain unchanged. */
+.sps-mobile-menu-toggle{display:none}
+@media(max-width:600px){
+ .sps-global-header{width:100%;margin-left:0;overflow:visible}
+ .sps-global-inner{width:100%;min-height:58px;max-width:none;margin:0;padding:10px 14px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+ .sps-global-brand{flex:1 1 auto;min-width:0;gap:7px;font-size:clamp(14px,4.1vw,18px);line-height:1.2;white-space:nowrap}
+ .sps-global-brand>span:last-child{overflow:hidden;text-overflow:ellipsis}
+ .sps-mobile-menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:40px;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.10);color:#fff;font:700 22px/1 Arial,sans-serif;cursor:pointer}
+ .sps-global-links{display:none;flex:0 0 100%;width:100%;min-width:0;margin:2px 0 0;padding:10px;background:rgba(11,29,65,.98);border:1px solid rgba(255,255,255,.18);border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.22);align-items:stretch;justify-content:flex-start;flex-direction:column;gap:5px}
+ .sps-global-links.sps-mobile-open{display:flex}
+ .sps-global-links a,.sps-global-links button,.sps-global-links select{width:100%;min-height:40px;justify-content:flex-start;text-align:left;white-space:normal;padding:10px 12px;font-size:13px;border-radius:9px}
+ .sps-global-links .sps-language{width:100%;min-width:0}
+ .sps-global-links .sps-profile{border-left:0;padding-left:12px;border-top:1px solid rgba(255,255,255,.16);margin-top:4px;padding-top:10px}
+ .sps-global-links #spsNavLogout{display:flex!important}
+}
+
+/* Shopkeeper identity badge, shown only for an authenticated Shopkeeper. */
+.sps-nav-profile-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.1}
+.sps-nav-shopkeeper-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid #f4c84d;border-radius:999px;background:linear-gradient(110deg,#25124f,#6122a0);color:#ffe18a;font-size:10px;font-weight:900;box-shadow:0 0 10px #eab84b55}
+.sps-nav-shopkeeper-badge[hidden]{display:none!important}
