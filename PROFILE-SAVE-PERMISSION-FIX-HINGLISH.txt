@@ -1,0 +1,19 @@
+SMART PASSPORT STUDIO - PROFILE SAVE PERMISSION FIX
+
+Screenshot mein error `permission denied for table user_profiles` Supabase database permission/RLS ki wajah se aa raha tha.
+
+Is update mein Profile page ab browser se direct `user_profiles.upsert()` nahi karta. Browser ka Supabase access token pehle server par verify hota hai. Server verified user ID ke saath private `SUPABASE_SERVICE_ROLE_KEY` use karke sirf us user ki profile row save karta hai. Service-role key browser mein expose nahi hoti.
+
+IMPORTANT LOCAL SETUP:
+1. Project ki private `.env` file mein ye values honi chahiye:
+   SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
+   SUPABASE_SERVICE_ROLE_KEY=YOUR_PRIVATE_SERVICE_ROLE_KEY
+2. `SUPABASE_SERVICE_ROLE_KEY` Supabase Dashboard > Project Settings > API (Legacy API keys section) se server ki private `.env` mein add karein. Is key ko kisi ke saath share na karein aur GitHub par upload na karein.
+3. Server restart karein: Ctrl+C, phir npm start.
+4. Browser hard refresh karein: Ctrl+Shift+R.
+5. Profile page par Save Changes try karein.
+
+Agar Render par hosted website use karte hain, to same private key Render > Service > Environment mein set karke redeploy/restart karein. Local `.env` aur Render Environment alag hote hain.
+
+Profile photo upload bhi same verified server route se hota hai, isliye browser-side Storage RLS upload permission par depend nahi karta.

@@ -28,3 +28,17 @@
 /* Solid Back to Home controls on Shopkeeper Dashboard and Order History. */
 .sps-back-home-solid .sps-back-home{background:#315efb!important;border:1px solid #315efb!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 5px 14px rgba(20,55,140,.20)!important;color:#fff!important}
 .sps-back-home-solid .sps-back-home:hover{background:#244edb!important}
+
+/* Dashboard/history navigation: visible, solid buttons placed at the top of each page. */
+.shop-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.shop-hero-copy{flex:1 1 360px;min-width:0}
+.shop-dashboard-back,.history-back-top{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;background:#315efb!important;border:1px solid #315efb!important;color:#fff!important;border-radius:11px!important;padding:12px 18px!important;text-decoration:none!important;font-weight:800!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 5px 14px rgba(20,55,140,.20)!important}
+.shop-dashboard-back:hover,.history-back-top:hover{background:#244edb!important}
+.history-back-top{margin:14px 0 18px!important}
+
+.history-back-top.back{margin:14px 0 18px!important;color:#fff!important;background:#315efb!important;border:1px solid #315efb!important}
+
+/* Keep all language choices readable in Chromium/Edge native dropdown menus. */
+.sps-global-links .sps-language{color:#fff!important;color-scheme:light!important;font-family:Arial,"Nirmala UI","Mangal",sans-serif!important}
+.sps-global-links .sps-language option{background:#fff!important;color:#17233b!important;font-weight:600;font-family:Arial,"Nirmala UI","Mangal",sans-serif!important;font-size:14px!important}
+.sps-global-links .sps-language optgroup{background:#fff!important;color:#17233b!important}

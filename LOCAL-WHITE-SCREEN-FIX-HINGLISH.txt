@@ -1,0 +1,17 @@
+SMART PASSPORT STUDIO — LOCAL WHITE SCREEN FIX
+
+What was wrong:
+Home, Studio and Profile views were all initially hidden. Home was only shown after the remote Supabase JavaScript module loaded. If the CDN request was slow or blocked, the localhost page looked blank.
+
+What changed:
+1. The Home view is now rendered immediately while the sign-in check continues.
+2. Shopkeeper Dashboard keeps its own Back to Home button.
+3. Order History keeps its own Back to Shopkeeper Dashboard button. The shared navigation no longer adds a duplicate Back to Home button to those two pages.
+
+Setup / replacement:
+- Keep your existing private .env file. It is intentionally not included in this ZIP.
+- Do not delete print-uploads, shop-payment-qr, or print-orders.json if you want to retain your existing order data and QR image. These are included in this archive where present.
+- If node_modules or .venv are missing, run setup.bat once, then start.bat.
+- Open http://localhost:3000 and hard-refresh with Ctrl+F5.
+
+The Home screen shell can now render even if Supabase CDN is temporarily unavailable. Sign-in still requires a working internet connection and valid Supabase configuration.

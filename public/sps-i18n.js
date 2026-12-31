@@ -9,14 +9,65 @@
   }
  };
  const originals=new WeakMap();
- function apply(lang){const dict=dictionaries[lang]||{};document.documentElement.lang=lang==='hinglish'?'en':lang;document.documentElement.dir='ltr';const titleBase=document.title.replace(/^(.*?) \| Smart Passport Studio$/,'$1');if(!document.documentElement.dataset.spsTitleOriginal)document.documentElement.dataset.spsTitleOriginal=document.title;const titleOriginal=document.documentElement.dataset.spsTitleOriginal;const titleKey=titleOriginal.replace(/ \| Smart Passport Studio$/,'');document.title=(lang==='en'?titleOriginal:((dict[titleKey]||titleKey)+' | Smart Passport Studio')); 
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode())){const parent=n.parentElement;if(!parent||/^(SCRIPT|STYLE|NOSCRIPT)$/i.test(parent.tagName))continue;if(!originals.has(n))originals.set(n,n.nodeValue);const raw=originals.get(n),key=raw.trim();if(!key)continue;const val=lang==='en'?raw:(dict[key]!==undefined?raw.replace(key,dict[key]):raw);if(n.nodeValue!==val)n.nodeValue=val;}
-  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>['placeholder','title','aria-label'].forEach(attr=>{const v=el.getAttribute(attr);if(v===null)return;const key='spsI18n_'+attr;if(!el.dataset[key])el.dataset[key]=v;const base=el.dataset[key];const next=lang==='en'?base:(dict[base]||base);if(el.getAttribute(attr)!==next)el.setAttribute(attr,next);}));
-  document.querySelectorAll('select option').forEach(el=>{if(!el.dataset.spsI18nOriginal)el.dataset.spsI18nOriginal=el.textContent;const base=el.dataset.spsI18nOriginal.trim();const next=lang==='en'?el.dataset.spsI18nOriginal:(dict[base]||el.dataset.spsI18nOriginal);if(el.textContent!==next)el.textContent=next});
+ const originalAttrs=new WeakMap();
+ let activeLanguage='en';
+ function rememberText(node){if(!originals.has(node))originals.set(node,node.nodeValue);}
+ function translateTextNode(node,lang){
+  const parent=node.parentElement;
+  if(!parent||/^(SCRIPT|STYLE|NOSCRIPT)$/i.test(parent.tagName))return;
+  rememberText(node);
+  const raw=originals.get(node);
+  const trimmed=raw.trim();
+  if(!trimmed)return;
+  const dict=dictionaries[lang]||{};
+  const translated=lang==='en'?raw:(dict[trimmed]!==undefined?raw.replace(trimmed,dict[trimmed]):raw);
+  if(node.nodeValue!==translated)node.nodeValue=translated;
+ }
+ function apply(lang){
+  const v=['en','hi','hinglish'].includes(lang)?lang:'en';
+  activeLanguage=v;
+  document.documentElement.lang=v==='hinglish'?'en':v;
+  document.documentElement.dir='ltr';
+  const dict=dictionaries[v]||{};
+  if(!document.documentElement.dataset.spsTitleOriginal)document.documentElement.dataset.spsTitleOriginal=document.title;
+  const titleOriginal=document.documentElement.dataset.spsTitleOriginal;
+  const titleKey=titleOriginal.replace(/ \| Smart Passport Studio$/,'');
+  document.title=v==='en'?titleOriginal:((dict[titleKey]||titleKey)+' | Smart Passport Studio');
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;while((node=walker.nextNode()))translateTextNode(node,v);
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+   ['placeholder','title','aria-label'].forEach(attr=>{
+    const current=el.getAttribute(attr);if(current===null)return;
+    let saved=originalAttrs.get(el);if(!saved){saved={};originalAttrs.set(el,saved);}if(saved[attr]===undefined)saved[attr]=current;
+    const base=saved[attr];const next=v==='en'?base:(dict[base]!==undefined?dict[base]:base);
+    if(current!==next)el.setAttribute(attr,next);
+   });
+  });
+  document.querySelectorAll('select option').forEach(el=>{
+   if(el.dataset.spsI18nOriginal===undefined)el.dataset.spsI18nOriginal=el.textContent;
+   const base=el.dataset.spsI18nOriginal.trim();
+   const next=v==='en'?el.dataset.spsI18nOriginal:(dict[base]!==undefined?dict[base]:el.dataset.spsI18nOriginal);
+   if(el.textContent!==next)el.textContent=next;
+  });
  }
  window.SPSI18N={apply};
- const initial=(()=>{try{return localStorage.getItem('sps-site-language')||'en'}catch(_e){return 'en'}})();
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>apply(initial),{once:true});else apply(initial);
- const observer=new MutationObserver(()=>{const lang=(()=>{try{return localStorage.getItem('sps-site-language')||'en'}catch(_e){return 'en'}})();apply(lang)});
- observer.observe(document.documentElement,{subtree:true,childList:true});
+ const currentLanguage=()=>{try{return localStorage.getItem('sps-site-language')||'en'}catch(_e){return 'en'}};
+ const initial=currentLanguage();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>apply(currentLanguage()),{once:true});
+ else apply(initial);
+ // Translate newly rendered dashboard/order content, but ignore our own text updates.
+ let observer=null,queued=false,applying=false;
+ const safeApply=(lang)=>{
+  if(applying)return;applying=true;if(observer)observer.disconnect();
+  try{apply(lang||currentLanguage());}
+  finally{applying=false;if(observer)observer.observe(document.body,{subtree:true,childList:true});}
+ };
+ observer=new MutationObserver(records=>{
+  if(applying||queued)return;
+  if(!records.some(r=>r.addedNodes&&r.addedNodes.length))return;
+  queued=true;setTimeout(()=>{queued=false;safeApply(currentLanguage());},80);
+ });
+ if(document.body)observer.observe(document.body,{subtree:true,childList:true});
+ window.SPSI18N.apply=safeApply;
+ window.addEventListener('storage',e=>{if(e.key==='sps-site-language')safeApply(e.newValue||'en');});
 })();

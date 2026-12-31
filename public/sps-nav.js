@@ -3,54 +3,69 @@
  if(!mount)return;
  const path=location.pathname;
  const active=test=>test?' active':'';
- // Keep the Shopkeeper entry on the Home page navigation only.
- const shopkeeperLink=(path==='/'||path==='/index.html')
-   ? '<a class="sps-shopkeeper-link" href="/shopkeeper-login.html">Shopkeeper</a>'
-   : '';
- let cached=null;
- try{cached=JSON.parse(localStorage.getItem('sps-nav-profile')||'null');}catch(_e){}
+ const shopkeeperLink=(path==='/'||path==='/index.html')?'<a class="sps-shopkeeper-link" href="/shopkeeper-login.html">Shopkeeper</a>':'';
+ let cached=null;try{cached=JSON.parse(localStorage.getItem('sps-nav-profile')||'null');}catch(_e){}
  const nav=`<header class="sps-global-header"><div class="sps-global-inner">
  <a class="sps-global-brand" href="/"><span aria-hidden="true">📷</span><span>SMART PASSPORT <span class="brand-accent">STUDIO</span></span></a>
  <nav class="sps-global-links" aria-label="Main navigation">
- <a href="/" class="${active(path==='/')}">Home</a>
- <a href="/#studio">Studio</a>
- <a href="/profile.html" class="${active(path==='/profile.html')}">Profile</a>
- <a href="/feedback.html" class="${active(path==='/feedback.html')}">Feedback</a>
- ${shopkeeperLink}
+ <a href="/" class="${active(path==='/')}">Home</a><a href="/#studio">Studio</a><a href="/profile.html" class="${active(path==='/profile.html')}">Profile</a><a href="/feedback.html" class="${active(path==='/feedback.html')}">Feedback</a>${shopkeeperLink}
  <select class="sps-language" id="spsNavLanguage" aria-label="Website language"><option value="en">English</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option></select>
  <a href="/profile.html" class="sps-profile" aria-label="Open profile"><span class="sps-avatar" id="spsNavAvatar">P</span><span id="spsNavProfileText">Profile</span></a>
- <button type="button" id="spsNavLogout" style="display:none">Logout</button>
- </nav></div></header>`;
+ <button type="button" id="spsNavLogout" style="display:none">Logout</button></nav></div></header>`;
  mount.innerHTML=nav;
  const lang=document.getElementById('spsNavLanguage');
- try{const savedLang=localStorage.getItem('sps-site-language')||'en';lang.value=savedLang==='ur'?'en':savedLang;}catch(_e){}
- if(window.SPSI18N) window.SPSI18N.apply(lang.value);
- lang.addEventListener('change',()=>{try{localStorage.setItem('sps-site-language',lang.value);}catch(_e){}document.documentElement.lang=lang.value;window.SPSI18N?.apply(lang.value);});
- const nameEl=document.getElementById('spsNavProfileText');
- const avatarEl=document.getElementById('spsNavAvatar');
- function applyProfile(name,photo){if(name)nameEl.textContent=name;if(photo){const img=document.createElement('img');img.alt='';img.src=photo;avatarEl.replaceChildren(img);}}
+ const getLang=()=>{try{return localStorage.getItem('sps-site-language')||'en'}catch(_e){return 'en'}};
+ lang.value=getLang();
+ const applyLanguage=value=>{const v=['en','hi','hinglish'].includes(value)?value:'en';try{localStorage.setItem('sps-site-language',v)}catch(_e){};lang.value=v;document.documentElement.lang=v==='hinglish'?'en':v;const run=()=>{if(window.SPSI18N&&typeof window.SPSI18N.apply==='function')window.SPSI18N.apply(v);};run();requestAnimationFrame(run);setTimeout(run,180);};
+ applyLanguage(lang.value);
+ lang.addEventListener('change',()=>applyLanguage(lang.value));
+ lang.addEventListener('input',()=>applyLanguage(lang.value));
+ const nameEl=document.getElementById('spsNavProfileText'),avatarEl=document.getElementById('spsNavAvatar');
+ function applyProfile(name,photo){
+   if(name)nameEl.textContent=name;
+   if(photo){const img=document.createElement('img');img.alt='Profile photo';img.referrerPolicy='no-referrer';img.src=photo;img.onerror=()=>{img.remove();avatarEl.textContent=(name||'P').trim().charAt(0).toUpperCase();};avatarEl.replaceChildren(img);}
+   else avatarEl.textContent=(name||'P').trim().charAt(0).toUpperCase();
+ }
  if(cached)applyProfile(cached.name,cached.photo);
- // Shopkeeper-only controls remain inside the Shopkeeper Dashboard; public navigation stays customer-focused.
- fetch('/api/shopkeeper/session',{cache:'no-store',signal:AbortSignal.timeout(2500)}).then(r=>r.ok?r.json():{authenticated:false}).then(async session=>{
+ // Read the current Supabase session from its browser storage and query the profile REST API.
+ // This avoids a CDN module dependency on every page and keeps avatar sync consistent.
+ function readSupabaseSession(){
+   try{
+     for(let i=0;i<localStorage.length;i++){
+       const key=localStorage.key(i);if(!key||!key.startsWith('sb-')||!key.endsWith('-auth-token'))continue;
+       const raw=localStorage.getItem(key);if(!raw)continue;const data=JSON.parse(raw);
+       const session=data.currentSession||data.session||data;
+       if(session?.access_token&&session?.user)return session;
+     }
+   }catch(_e){}return null;
+ }
+ async function syncCustomerProfile(){
+   const cfg=window.SMART_PASSPORT_SUPABASE,session=readSupabaseSession();
+   if(!cfg?.url||!cfg?.anonKey||!session?.access_token||!session?.user?.id)return;
+   try{
+     const url=cfg.url.replace(/\/$/,'')+'/rest/v1/user_profiles?user_id=eq.'+encodeURIComponent(session.user.id)+'&select=full_name,profile_photo_url&limit=1';
+     const r=await fetch(url,{headers:{apikey:cfg.anonKey,Authorization:'Bearer '+session.access_token}});
+     if(!r.ok)return;const rows=await r.json(),profile=rows?.[0]||{},meta=session.user.user_metadata||{};
+     const photo=profile.profile_photo_url||meta.avatar_url||meta.profile_photo_url||localStorage.getItem('sps-profile-photo-'+session.user.id)||cached?.photo||'';
+     const name=profile.full_name||meta.full_name||meta.name||session.user.email||cached?.name||'Profile';
+     applyProfile(name,photo);const next={name,photo};try{localStorage.setItem('sps-nav-profile',JSON.stringify(next));}catch(_e){}
+   }catch(_e){}
+ }
+ syncCustomerProfile();
+ fetch('/api/shopkeeper/session',{cache:'no-store'}).then(r=>r.ok?r.json():{authenticated:false}).then(async session=>{
    if(!session.authenticated)return;
-   const logout=document.getElementById('spsNavLogout');
-   logout.style.display='inline-flex';
+   const logout=document.getElementById('spsNavLogout');logout.style.display='inline-flex';
    logout.addEventListener('click',async()=>{try{await fetch('/api/shopkeeper/logout',{method:'POST'});}finally{location.href='/shopkeeper-login.html';}});
    try{
-     const r=await fetch('/api/shopkeeper/me',{cache:'no-store',signal:AbortSignal.timeout(2500)});
-     const j=await r.json();
-     if(r.ok&&j.shopkeeper){
-       const p=j.shopkeeper;
-       // The Shopkeeper and Home profile use the same user_profiles account record.
-       applyProfile(p.full_name||p.username||cached?.name||'Profile',p.profile_photo_url||p.avatar_url||cached?.photo);
+     const r=await fetch('/api/shopkeeper/me',{cache:'no-store'}),j=await r.json();
+     if(r.ok&&j.shopkeeper){const p=j.shopkeeper;let photo=p.profile_photo_url||p.avatar_url||p.photo_url||'';let name=p.full_name||p.name||p.username||'';
+       const s=readSupabaseSession();
+       if(s?.user){const meta=s.user.user_metadata||{};photo=photo||meta.avatar_url||meta.profile_photo_url||localStorage.getItem('sps-profile-photo-'+s.user.id)||'';name=name||meta.full_name||meta.name||s.user.email||'';}
+       photo=photo||cached?.photo||'';name=name||cached?.name||'Profile';applyProfile(name,photo);try{localStorage.setItem('sps-nav-profile',JSON.stringify({name,photo}));}catch(_e){}
      }
    }catch(_e){}
  }).catch(()=>{});
- // A separate Back to Home control appears on every non-home page, including Shopkeeper pages.
  if(path!=='/'&&path!=='/index.html'&&!document.querySelector('a.sps-back-home,a.back[href="/"]')){
-   const back=document.createElement('div');
-   back.className='sps-back-home-wrap'+((path==='/shop-orders.html'||path==='/order-history.html')?' sps-back-home-solid':'');
-   back.innerHTML='<a class="sps-back-home" href="/">← <span aria-hidden="true">⌂</span> Back to Home</a>';
-   mount.appendChild(back);
+   const back=document.createElement('div');back.className='sps-back-home-wrap'+((path==='/shop-orders.html'||path==='/order-history.html')?' sps-back-home-solid':'');back.innerHTML='<a class="sps-back-home" href="/">← <span aria-hidden="true">⌂</span> Back to Home</a>';mount.appendChild(back);
  }
 })();

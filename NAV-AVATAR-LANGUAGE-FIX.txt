@@ -1,0 +1,8 @@
+Smart Passport Studio - Navigation Avatar and Language Dropdown Fix
+
+Changes in this update:
+1. Language selector options are kept as stable labels (English, हिंदी, Hinglish) and excluded from the general page text translator. This prevents the native dropdown entries from becoming blank after switching languages.
+2. Navigation now checks the authenticated Shopkeeper session profile endpoint first, so Shopkeeper pages can display the Shopkeeper's saved profile photo and name. Other pages continue to load the signed-in customer's Supabase profile photo/name.
+3. Existing page layout, order history, dashboard, and Back to Dashboard button were preserved.
+
+After replacing files, restart the local Node server and hard-refresh the browser (Ctrl+Shift+R). For the Shopkeeper avatar, the Render/local server must have SUPABASE_SERVICE_ROLE_KEY configured because /api/shopkeeper/me reads the Shopkeeper profile securely on the server. Do not put this key in public files.

@@ -1,0 +1,14 @@
+SMART PASSPORT STUDIO – NAVIGATION & PROFILE FIX
+
+Changes in this build:
+1. Shopkeeper Dashboard now has a visible solid “Back to Home” button at the top of the dashboard hero section.
+2. Order History “Back to Shopkeeper Dashboard” button has been moved from the bottom to the top, before the page heading.
+3. Both buttons remain solid (no glass/blur effect).
+4. Shared navigation now loads the signed-in customer's profile from Supabase on pages that use the global navigation, then refreshes the local navigation cache.
+5. Shopkeeper navigation now uses profile data from the Shopkeeper server session/Auth metadata as a fallback, so it can show the saved profile photo even if the service-role profile lookup is unavailable. When configured, the database profile remains the preferred source.
+6. Added the Supabase public config script before global navigation on pages that were missing it.
+
+Important:
+- Keep your existing private .env file when replacing project files. Never upload .env or service-role keys to GitHub.
+- Profile photo should be uploaded and saved from the Profile page. The saved image URL is synced to Supabase user_profiles and Auth metadata.
+- The ZIP contains the complete project, not just changed files.
