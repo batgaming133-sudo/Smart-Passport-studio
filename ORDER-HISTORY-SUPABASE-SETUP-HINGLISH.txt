@@ -1,0 +1,28 @@
+SMART PASSPORT STUDIO — SUPABASE ORDER HISTORY + PER-ORDER MONTHLY EXPIRY
+
+WHAT CHANGED
+1. New print orders and their metadata are saved in Supabase table public.print_orders.
+2. Uploaded customer PDF/JPG/PNG files are stored privately in Supabase Storage bucket print-order-files.
+3. Shopkeeper Dashboard loads only orders whose creation date is today in India time.
+4. The separate /order-history.html page loads all currently retained orders and supports date filtering.
+5. Each order expires individually exactly one calendar month after its own creation timestamp in Asia/Kolkata. Example: an order created on 14 January expires on 14 February at the same local time. It is NOT a first-of-month batch deletion.
+6. Expired order files are removed from Supabase Storage and then the corresponding database record is deleted by the server cleanup job, which runs at startup and every five minutes while the Render service is running.
+7. Legacy print-orders.json records are migrated best-effort to Supabase when the server starts. Existing local files are uploaded when present.
+
+REQUIRED SETUP BEFORE TESTING
+1. Supabase Dashboard > SQL Editor: run the updated supabase_setup.sql file.
+2. Render Environment must contain SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Keep the service-role key private; never put it in browser code or share it.
+3. Redeploy/restart the Node server after applying SQL.
+4. Test by submitting a customer print order, then open Shopkeeper Dashboard and Order History.
+
+IMPORTANT RETENTION NOTE
+The expiry is stored per order in expires_at. The cleanup job checks every five minutes while the app process is running. If Render is asleep/offline at the expiry moment, cleanup occurs on the next server start/wake. No order is deleted at the start of a month as a batch.
+
+SECURITY
+The print-order-files bucket is private. File downloads are proxied through the authenticated Shopkeeper API. This delivery does not include a private .env file.
+
+DATE-WISE AUTO DELETE
+- Har order ki expiry uski apni created date se ek calendar month baad set hoti hai. Example: 14 January ka order 14 February ko expire hoga.
+- Supabase SQL mein cleanup_expired_print_orders() function hai. Agar pg_cron available/enabled hai to Supabase database har 5 minute mein expired orders aur unki Storage files delete karega.
+- Render server bhi startup aur har 5 minute mein cleanup check karta hai.
+- Order History footer par yahi retention rule customer/shopkeeper ko dikhaya jata hai.

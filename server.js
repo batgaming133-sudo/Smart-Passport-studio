@@ -124,11 +124,21 @@ app.get('/api/shopkeeper/me', requireShopkeeper, async (req, res) => {
     const base = process.env.SUPABASE_URL || 'https://zfpejqqfljlvizkasjbd.supabase.co';
     const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!service) return res.status(503).json({ error: 'Shopkeeper profile lookup is not configured.' });
-    const r = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(session.userId)}&account_type=eq.shopkeeper&select=user_id,username,full_name&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
+    const r = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(session.userId)}&account_type=eq.shopkeeper&select=user_id,username,full_name,profile_photo_url&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
     if (!r.ok) return res.status(503).json({ error: 'Could not load Shopkeeper profile.' });
     const rows = await r.json();
     if (!rows.length) return res.status(403).json({ error: 'Shopkeeper profile not found.' });
-    res.json({ shopkeeper: rows[0] });
+    const shopkeeper = { ...rows[0] };
+    if (!shopkeeper.profile_photo_url || !shopkeeper.full_name) {
+      const authUser = await fetch(`${base}/auth/v1/admin/users/${encodeURIComponent(session.userId)}`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
+      if (authUser.ok) {
+        const authData = await authUser.json();
+        const metadata = authData.user_metadata || {};
+        shopkeeper.profile_photo_url = shopkeeper.profile_photo_url || metadata.avatar_url || metadata.profile_photo_url || null;
+        shopkeeper.full_name = shopkeeper.full_name || metadata.full_name || metadata.name || null;
+      }
+    }
+    res.json({ shopkeeper });
   } catch { res.status(500).json({ error: 'Could not load Shopkeeper profile.' }); }
 });
 app.post('/api/shopkeeper/logout', (req, res) => {
@@ -138,12 +148,12 @@ app.post('/api/shopkeeper/logout', (req, res) => {
   res.json({ ok: true });
 });
 app.use((req, res, next) => {
-  if (req.path === '/shop-orders.html' && !shopSession(req)) return res.redirect('/shopkeeper-login.html');
+  if ((req.path === '/shop-orders.html' || req.path === '/order-history.html') && !shopSession(req)) return res.redirect('/shopkeeper-login.html');
   next();
 });
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Scan to Print: customer uploads and shop order queue (Phase 1).
+// Scan to Print: permanent Supabase order history + per-order one-month expiry.
 const printDir = path.join(__dirname, 'print-uploads');
 const ordersFile = path.join(__dirname, 'print-orders.json');
 fssync.mkdirSync(printDir, { recursive: true });
@@ -154,117 +164,321 @@ function readPrintOrders() {
 function writePrintOrders(orders) {
   fssync.writeFileSync(ordersFile, JSON.stringify(orders, null, 2));
 }
-const printStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, printDir),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}-${crypto.randomUUID()}${ext}`);
-  }
-});
 const printUpload = multer({
-  storage: printStorage,
+  storage: multer.memoryStorage(),
   limits: { files: 10, fileSize: 20 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ok = ['application/pdf','image/jpeg','image/png'].includes(file.mimetype);
     cb(ok ? null : new Error('Only PDF, JPG and PNG files are accepted.'), ok);
   }
 });
+const orderBucket = 'print-order-files';
+function orderSupabaseConfig() {
+  const base = (process.env.SUPABASE_URL || 'https://zfpejqqfljlvizkasjbd.supabase.co').replace(/\/$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return base && key ? { base, key } : null;
+}
+function orderHeaders(cfg, extra = {}) {
+  return { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, ...extra };
+}
+async function ensureOrderBucket(cfg) {
+  const check = await fetch(`${cfg.base}/storage/v1/bucket/${orderBucket}`, { headers: orderHeaders(cfg) });
+  if (check.ok) return;
+  const created = await fetch(`${cfg.base}/storage/v1/bucket`, {
+    method: 'POST', headers: orderHeaders(cfg, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ id: orderBucket, name: orderBucket, public: false, file_size_limit: 20971520, allowed_mime_types: ['application/pdf','image/jpeg','image/png'] })
+  });
+  if (!created.ok && created.status !== 409) throw new Error(`Could not prepare Supabase order-file bucket (${created.status}).`);
+}
+function safeObjectName(name) {
+  const base = path.basename(String(name || 'document')).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100) || 'document';
+  return base;
+}
+async function uploadOrderFile(cfg, shopkeeperId, orderId, file) {
+  const objectPath = `${shopkeeperId}/${orderId}/${crypto.randomUUID()}-${safeObjectName(file.originalname)}`;
+  const r = await fetch(`${cfg.base}/storage/v1/object/${orderBucket}/${objectPath.split('/').map(encodeURIComponent).join('/')}`, {
+    method: 'POST', headers: orderHeaders(cfg, { 'Content-Type': file.mimetype, 'x-upsert': 'false' }), body: file.buffer
+  });
+  if (!r.ok) throw new Error(`Could not save order file to Supabase Storage (${r.status}).`);
+  return { name: file.originalname, objectPath, mimeType: file.mimetype, size: file.size };
+}
+async function getOrderRows(cfg, shopkeeperId, query = '') {
+  const url = `${cfg.base}/rest/v1/print_orders?shopkeeper_id=eq.${encodeURIComponent(shopkeeperId)}&select=id,shopkeeper_id,created_at,expires_at,order_data&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&order=created_at.desc${query}`;
+  const r = await fetch(url, { headers: orderHeaders(cfg) });
+  if (!r.ok) throw new Error(`Could not load Supabase order history (${r.status}).`);
+  return await r.json();
+}
+function indiaDateKey(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+  const part = type => parts.find(p => p.type === type)?.value || '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+function orderFromRow(row) {
+  const order = row.order_data || {};
+  return { ...order, id: row.id, shopkeeperId: row.shopkeeper_id, createdAt: row.created_at, expiresAt: row.expires_at };
+}
+async function cleanupExpiredPrintOrders() {
+  const cfg = orderSupabaseConfig(); if (!cfg) return;
+  try {
+    const r = await fetch(`${cfg.base}/rest/v1/print_orders?expires_at=lte.${encodeURIComponent(new Date().toISOString())}&select=id,order_data`, { headers: orderHeaders(cfg) });
+    if (!r.ok) throw new Error(`Expired order lookup failed (${r.status}).`);
+    const expired = await r.json();
+    for (const row of expired) {
+      const files = Array.isArray(row.order_data?.files) ? row.order_data.files : [];
+      let allFilesRemoved = true;
+      for (const file of files) {
+        if (!file.objectPath) continue;
+        const delFile = await fetch(`${cfg.base}/storage/v1/object/${orderBucket}/${String(file.objectPath).split('/').map(encodeURIComponent).join('/')}`, { method: 'DELETE', headers: orderHeaders(cfg) });
+        if (!delFile.ok && delFile.status !== 404) allFilesRemoved = false;
+      }
+      if (allFilesRemoved) {
+        await fetch(`${cfg.base}/rest/v1/print_orders?id=eq.${encodeURIComponent(row.id)}&expires_at=lte.${encodeURIComponent(new Date().toISOString())}`, { method: 'DELETE', headers: orderHeaders(cfg, { Prefer: 'return=minimal' }) });
+      }
+    }
+  } catch (error) { console.error('[order-history cleanup]', error.message); }
+}
+// Run on startup and every five minutes. Each record expires exactly one calendar month
+// after its own creation timestamp in Asia/Kolkata; it is not a month-batch purge.
+cleanupExpiredPrintOrders();
+setInterval(cleanupExpiredPrintOrders, 5 * 60 * 1000).unref?.();
+
+// One-time best-effort migration of legacy JSON orders into Supabase.
+async function migrateLegacyOrdersToSupabase() {
+  const cfg = orderSupabaseConfig(); if (!cfg) return;
+  const legacy = readPrintOrders(); if (!legacy.length) return;
+  try {
+    await ensureOrderBucket(cfg);
+    for (const old of legacy) {
+      if (!old?.id || !old.shopkeeperId) continue;
+      const files = [];
+      for (const f of (old.files || [])) {
+        if (f.objectPath) { files.push(f); continue; }
+        const localName = f.storedName || path.basename(String(f.url || ''));
+        const localPath = path.join(printDir, localName);
+        if (!fssync.existsSync(localPath)) continue;
+        const buffer = await fs.readFile(localPath);
+        files.push(await uploadOrderFile(cfg, old.shopkeeperId, old.id, { originalname: f.name || localName, mimetype: f.mimeType || 'application/octet-stream', size: buffer.length, buffer }));
+      }
+      const data = { ...old, files };
+      const r = await fetch(`${cfg.base}/rest/v1/print_orders?on_conflict=id`, {
+        method: 'POST', headers: orderHeaders(cfg, { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' }),
+        body: JSON.stringify({ id: old.id, shopkeeper_id: old.shopkeeperId, created_at: old.createdAt || new Date().toISOString(), order_data: data })
+      });
+      if (!r.ok) console.error('[legacy order migration]', old.id, r.status);
+    }
+  } catch (error) { console.error('[legacy order migration]', error.message); }
+}
+migrateLegacyOrdersToSupabase();
+
 app.post('/api/print-orders', printUpload.array('files', 10), async (req, res) => {
   if (!req.files?.length) return res.status(400).json({ error: 'Please upload at least one PDF or image.' });
   const shopkeeperId = String(req.query.shop || req.body.shopkeeperId || '').trim();
-  if (!shopkeeperId) { req.files.forEach(f => fssync.unlink(f.path, () => {})); return res.status(400).json({ error: 'Please scan the QR code provided by your Shopkeeper.' }); }
-  try {
-    const base = process.env.SUPABASE_URL || 'https://zfpejqqfljlvizkasjbd.supabase.co';
-    const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!service) throw new Error('Shop routing is not configured.');
-    const check = await fetch(`${base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(shopkeeperId)}&account_type=eq.shopkeeper&select=user_id&limit=1`, { headers: { apikey: service, Authorization: `Bearer ${service}` } });
-    if (!check.ok || !(await check.json()).length) throw new Error('This Shopkeeper QR code is invalid.');
-  } catch (e) { req.files.forEach(f => fssync.unlink(f.path, () => {})); return res.status(400).json({ error: e.message || 'Invalid Shopkeeper QR.' }); }
+  if (!shopkeeperId) return res.status(400).json({ error: 'Please scan the QR code provided by your Shopkeeper.' });
   const copies = Number(req.body.copies || 1);
-  if (!Number.isInteger(copies) || copies < 1 || copies > 100) {
-    req.files.forEach(f => fssync.unlink(f.path, () => {}));
-    return res.status(400).json({ error: 'Copies must be between 1 and 100.' });
+  if (!Number.isInteger(copies) || copies < 1 || copies > 100) return res.status(400).json({ error: 'Copies must be between 1 and 100.' });
+  const cfg = orderSupabaseConfig();
+  if (!cfg) return res.status(503).json({ error: 'Permanent Order History is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server.' });
+  const check = await fetch(`${cfg.base}/rest/v1/user_profiles?user_id=eq.${encodeURIComponent(shopkeeperId)}&account_type=eq.shopkeeper&select=user_id&limit=1`, { headers: orderHeaders(cfg) });
+  if (!check.ok || !(await check.json()).length) return res.status(400).json({ error: 'This Shopkeeper QR code is invalid.' });
+  const orderId = `SP-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  try {
+    await ensureOrderBucket(cfg);
+    const uploadedFiles = [];
+    for (const file of req.files) uploadedFiles.push(await uploadOrderFile(cfg, shopkeeperId, orderId, file));
+    const createdAt = new Date().toISOString();
+    const order = {
+      id: orderId, customerName: String(req.body.customerName || '').slice(0, 80),
+      paperSize: String(req.body.paperSize || 'A4').slice(0, 30),
+      printType: String(req.body.printType || 'Black & White').slice(0, 30),
+      printSide: String(req.body.printSide || 'Single Side').slice(0, 30), copies,
+      instructions: String(req.body.instructions || '').slice(0, 500), shopkeeperId,
+      status: 'pending', createdAt,
+      files: uploadedFiles.map((f, index) => ({ ...f, url: `/api/print-orders/${encodeURIComponent(orderId)}/files/${index}` }))
+    };
+    const saved = await fetch(`${cfg.base}/rest/v1/print_orders`, {
+      method: 'POST', headers: orderHeaders(cfg, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+      body: JSON.stringify({ id: orderId, shopkeeper_id: shopkeeperId, created_at: createdAt, order_data: order })
+    });
+    if (!saved.ok) throw new Error(`Could not save order history to Supabase (${saved.status}): ${(await saved.text()).slice(0,180)}`);
+    res.status(201).json({ order: { id: order.id, status: order.status } });
+  } catch (error) {
+    for (const f of req.files) { /* uploaded objects are cleaned by expiry cleanup if the DB insert failed */ }
+    res.status(502).json({ error: error.message || 'Could not save print order.' });
   }
-  const order = {
-    id: `SP-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
-    customerName: String(req.body.customerName || '').slice(0, 80),
-    paperSize: String(req.body.paperSize || 'A4').slice(0, 30),
-    printType: String(req.body.printType || 'Black & White').slice(0, 30),
-    printSide: String(req.body.printSide || 'Single Side').slice(0, 30),
-    copies,
-    instructions: String(req.body.instructions || '').slice(0, 500),
-    shopkeeperId, status: 'pending', createdAt: new Date().toISOString(),
-    files: req.files.map(f => ({ name: f.originalname, storedName: f.filename, url: `/print-uploads/${encodeURIComponent(f.filename)}`, mimeType: f.mimetype, size: f.size }))
-  };
-  const orders = readPrintOrders(); orders.unshift(order); writePrintOrders(orders);
-  res.status(201).json({ order: { id: order.id, status: order.status } });
-});
-app.get('/api/print-orders', requireShopkeeper, (req, res) => {
-  const sid = shopSession(req).userId;
-  const orders = readPrintOrders().filter(o => o.shopkeeperId === sid).map(({ files, ...o }) => ({ ...o, files: files.map(({ name, url, mimeType, size }) => ({ name, url, mimeType, size })) }));
-  res.setHeader('Cache-Control', 'no-store'); res.json({ orders });
-});
-app.post('/api/print-orders/:id/status', requireShopkeeper, express.json(), (req, res) => {
-  const status = req.body?.status;
-  if (!['accepted', 'rejected'].includes(status)) return res.status(400).json({ error: 'Invalid order status.' });
-  const orders = readPrintOrders(); const order = orders.find(o => o.id === req.params.id && o.shopkeeperId === shopSession(req).userId);
-  if (!order) return res.status(404).json({ error: 'Order not found.' });
-  if (order.status !== 'pending') return res.status(409).json({ error: 'This order has already been processed.' });
-  order.status = status; order.updatedAt = new Date().toISOString(); writePrintOrders(orders);
-  res.json({ order: { id: order.id, status: order.status } });
 });
 
-// Shopkeeper UPI QR upload and per-order payment recording.
+app.get('/api/print-orders', requireShopkeeper, async (req, res) => {
+  try {
+    const sid = shopSession(req).userId;
+    const scope = String(req.query.scope || 'today').toLowerCase();
+    const requestedDate = String(req.query.date || '').trim();
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate);
+    const cfg = orderSupabaseConfig();
+    if (!cfg) return res.status(503).json({ error: 'Supabase Order History is not configured.' });
+    const rows = await getOrderRows(cfg, sid);
+    let orders = rows.map(orderFromRow);
+    if (scope !== 'all') {
+      const dateKey = validDate ? requestedDate : indiaDateKey(new Date());
+      orders = orders.filter(o => indiaDateKey(o.createdAt) === dateKey);
+    }
+    orders = orders.map(o => ({ ...o, files: (o.files || []).map((f, index) => ({ name: f.name, url: `/api/print-orders/${encodeURIComponent(o.id)}/files/${index}`, mimeType: f.mimeType, size: f.size })) }));
+    res.setHeader('Cache-Control', 'no-store'); res.json({ orders, date: validDate ? requestedDate : indiaDateKey(new Date()), scope: scope === 'all' ? 'all' : 'today' });
+  } catch (error) { res.status(502).json({ error: error.message || 'Could not load orders.' }); }
+});
+
+app.get('/api/print-orders/:id/files/:index', requireShopkeeper, async (req, res) => {
+  try {
+    const cfg = orderSupabaseConfig(); if (!cfg) return res.status(503).json({ error: 'Order storage is not configured.' });
+    const sid = shopSession(req).userId;
+    const rows = await getOrderRows(cfg, sid, `&id=eq.${encodeURIComponent(req.params.id)}`);
+    const order = rows[0] && orderFromRow(rows[0]);
+    const index = Number(req.params.index);
+    const file = Number.isInteger(index) ? order?.files?.[index] : null;
+    if (!file?.objectPath) return res.status(404).json({ error: 'Order file not found.' });
+    const remote = await fetch(`${cfg.base}/storage/v1/object/${orderBucket}/${String(file.objectPath).split('/').map(encodeURIComponent).join('/')}`, { headers: orderHeaders(cfg) });
+    if (!remote.ok) return res.status(remote.status === 404 ? 404 : 502).json({ error: 'Could not retrieve order file.' });
+    res.setHeader('Content-Type', file.mimeType || remote.headers.get('content-type') || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.name || 'order-file')}`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(Buffer.from(await remote.arrayBuffer()));
+  } catch (error) { res.status(502).json({ error: error.message || 'Could not retrieve order file.' }); }
+});
+
+app.post('/api/print-orders/:id/status', requireShopkeeper, express.json(), async (req, res) => {
+  try {
+    const status = req.body?.status;
+    if (!['accepted', 'rejected'].includes(status)) return res.status(400).json({ error: 'Invalid order status.' });
+    const cfg = orderSupabaseConfig(); if (!cfg) return res.status(503).json({ error: 'Order storage is not configured.' });
+    const sid = shopSession(req).userId;
+    const rows = await getOrderRows(cfg, sid, `&id=eq.${encodeURIComponent(req.params.id)}`);
+    if (!rows.length) return res.status(404).json({ error: 'Order not found.' });
+    const order = orderFromRow(rows[0]);
+    if (order.status !== 'pending') return res.status(409).json({ error: 'This order has already been processed.' });
+    const next = { ...order, status, updatedAt: new Date().toISOString() };
+    const updated = await fetch(`${cfg.base}/rest/v1/print_orders?id=eq.${encodeURIComponent(order.id)}&shopkeeper_id=eq.${encodeURIComponent(sid)}`, {
+      method: 'PATCH', headers: orderHeaders(cfg, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify({ order_data: next })
+    });
+    if (!updated.ok) throw new Error(`Could not update order (${updated.status}).`);
+    res.json({ order: { id: order.id, status } });
+  } catch (error) { res.status(502).json({ error: error.message || 'Could not update order.' }); }
+});
+
+// Shopkeeper UPI QR: persist in Supabase Storage so Render redeploys cannot erase it.
+// Legacy local files remain readable as a migration fallback.
 const paymentQrDir = path.join(__dirname, 'shop-payment-qr');
 fssync.mkdirSync(paymentQrDir, { recursive: true });
 const paymentQrUpload = multer({
-  storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, paymentQrDir),
-    filename: (req, file, cb) => cb(null, `${shopSession(req).userId}${path.extname(file.originalname).toLowerCase()}`)
-  }),
+  storage: multer.memoryStorage(),
   limits: { files: 1, fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ok = ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype);
     cb(ok ? null : new Error('UPI QR must be JPG, PNG or WEBP.'), ok);
   }
 });
-app.post('/api/shopkeeper/payment-qr', requireShopkeeper, paymentQrUpload.single('qr'), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'Please choose your UPI QR image.' });
-  res.json({ ok: true, qrUrl: '/api/shopkeeper/payment-qr' });
-});
-app.get('/api/shopkeeper/payment-qr', requireShopkeeper, (req, res) => {
-  const sid = shopSession(req).userId;
-  const file = fssync.readdirSync(paymentQrDir).find(name => name.startsWith(sid + '.'));
-  if (!file) return res.status(404).json({ error: 'UPI QR has not been uploaded yet.' });
-  res.setHeader('Cache-Control', 'no-store');
-  res.sendFile(path.join(paymentQrDir, file));
-});
-app.post('/api/print-orders/:id/payment', requireShopkeeper, express.json(), (req, res) => {
-  const method = String(req.body?.method || '').toLowerCase();
-  const amount = Number(req.body?.amount);
-  if (!['cash', 'online'].includes(method)) return res.status(400).json({ error: 'Choose Cash or Online.' });
-  if (!Number.isFinite(amount) || amount < 0 || amount > 1000000) return res.status(400).json({ error: 'Enter a valid amount.' });
-  if (method === 'online' && !fssync.readdirSync(paymentQrDir).some(name => name.startsWith(shopSession(req).userId + '.'))) {
-    return res.status(400).json({ error: 'Upload your UPI QR in Shopkeeper Registration or Dashboard first.' });
+const paymentQrBucket = 'shop-payment-qr';
+function supabaseStorageConfig() {
+  const base = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return base && key ? { base, key } : null;
+}
+async function ensurePaymentQrBucket(cfg) {
+  const check = await fetch(`${cfg.base}/storage/v1/bucket/${paymentQrBucket}`, {
+    headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }
+  });
+  if (check.ok) return;
+  const create = await fetch(`${cfg.base}/storage/v1/bucket`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: `Bearer ${cfg.key}` },
+    body: JSON.stringify({ id: paymentQrBucket, name: paymentQrBucket, public: false, file_size_limit: 5242880, allowed_mime_types: ['image/jpeg','image/png','image/webp'] })
+  });
+  if (!create.ok && create.status !== 409) throw new Error(`Supabase Storage bucket setup failed (${create.status}).`);
+}
+function paymentQrObjectPath(userId) { return `${encodeURIComponent(userId)}/payment-qr`; }
+async function hasCloudPaymentQr(userId) {
+  const cfg = supabaseStorageConfig(); if (!cfg) return false;
+  const r = await fetch(`${cfg.base}/storage/v1/object/${paymentQrBucket}/${paymentQrObjectPath(userId)}`, {
+    headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }
+  });
+  return r.ok;
+}
+app.post('/api/shopkeeper/payment-qr', requireShopkeeper, paymentQrUpload.single('qr'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Please choose your UPI QR image.' });
+    const cfg = supabaseStorageConfig();
+    if (!cfg) return res.status(503).json({ error: 'Permanent QR storage is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to Render Environment first.' });
+    await ensurePaymentQrBucket(cfg);
+    const target = `${cfg.base}/storage/v1/object/${paymentQrBucket}/${paymentQrObjectPath(shopSession(req).userId)}`;
+    const uploaded = await fetch(target, {
+      method: 'POST',
+      headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, 'Content-Type': req.file.mimetype, 'x-upsert': 'true' },
+      body: req.file.buffer
+    });
+    if (!uploaded.ok) {
+      const detail = await uploaded.text();
+      return res.status(502).json({ error: `Could not save QR to Supabase Storage: ${detail.slice(0, 240)}` });
+    }
+    res.json({ ok: true, qrUrl: '/api/shopkeeper/payment-qr', storage: 'supabase' });
+  } catch (error) {
+    res.status(502).json({ error: error.message || 'UPI QR upload failed.' });
   }
-  const orders = readPrintOrders();
-  const order = orders.find(o => o.id === req.params.id && o.shopkeeperId === shopSession(req).userId);
-  if (!order) return res.status(404).json({ error: 'Order not found.' });
-  order.amount = Number(amount.toFixed(2));
-  order.paymentMethod = method;
-  // Online remains pending until the shopkeeper verifies the UPI payment.
-  order.paymentStatus = method === 'cash' ? 'paid' : 'pending';
-  order.updatedAt = new Date().toISOString();
-  writePrintOrders(orders);
-  res.json({ order: { id: order.id, amount: order.amount, paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus } });
 });
-app.post('/api/print-orders/:id/payment/verify', requireShopkeeper, express.json(), (req, res) => {
-  const orders = readPrintOrders();
-  const order = orders.find(o => o.id === req.params.id && o.shopkeeperId === shopSession(req).userId);
-  if (!order) return res.status(404).json({ error: 'Order not found.' });
-  if (order.paymentMethod !== 'online') return res.status(400).json({ error: 'Only online payments can be verified here.' });
-  order.paymentStatus = 'paid'; order.updatedAt = new Date().toISOString(); writePrintOrders(orders);
-  res.json({ order: { id: order.id, paymentStatus: order.paymentStatus } });
+app.get('/api/shopkeeper/payment-qr', requireShopkeeper, async (req, res) => {
+  try {
+    const sid = shopSession(req).userId;
+    const cfg = supabaseStorageConfig();
+    if (cfg) {
+      const remote = await fetch(`${cfg.base}/storage/v1/object/${paymentQrBucket}/${paymentQrObjectPath(sid)}`, {
+        headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` }, cache: 'no-store'
+      });
+      if (remote.ok) {
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Content-Type', remote.headers.get('content-type') || 'application/octet-stream');
+        return res.send(Buffer.from(await remote.arrayBuffer()));
+      }
+      if (remote.status !== 404) return res.status(502).json({ error: 'Could not retrieve Payment QR from Supabase Storage.' });
+    }
+    const file = fssync.readdirSync(paymentQrDir).find(name => name.startsWith(sid + '.'));
+    if (!file) return res.status(404).json({ error: 'UPI QR has not been uploaded yet.' });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.sendFile(path.join(paymentQrDir, file));
+  } catch (error) { return res.status(500).json({ error: error.message || 'Could not load Payment QR.' }); }
+});
+app.post('/api/print-orders/:id/payment', requireShopkeeper, express.json(), async (req, res) => {
+  try {
+    const method = String(req.body?.method || '').toLowerCase();
+    const amount = Number(req.body?.amount);
+    if (!['cash', 'online'].includes(method)) return res.status(400).json({ error: 'Choose Cash or Online.' });
+    if (!Number.isFinite(amount) || amount < 0 || amount > 1000000) return res.status(400).json({ error: 'Enter a valid amount.' });
+    const sid = shopSession(req).userId;
+    if (method === 'online') {
+      const localQrExists = fssync.readdirSync(paymentQrDir).some(name => name.startsWith(sid + '.'));
+      const cloudQrExists = await hasCloudPaymentQr(sid);
+      if (!localQrExists && !cloudQrExists) return res.status(400).json({ error: 'Upload your UPI QR in Shopkeeper Registration or Dashboard first.' });
+    }
+    const cfg = orderSupabaseConfig(); if (!cfg) return res.status(503).json({ error: 'Order storage is not configured.' });
+    const rows = await getOrderRows(cfg, sid, `&id=eq.${encodeURIComponent(req.params.id)}`);
+    if (!rows.length) return res.status(404).json({ error: 'Order not found.' });
+    const order = orderFromRow(rows[0]);
+    const next = { ...order, amount: Number(amount.toFixed(2)), paymentMethod: method, paymentStatus: method === 'cash' ? 'paid' : 'pending', updatedAt: new Date().toISOString() };
+    const updated = await fetch(`${cfg.base}/rest/v1/print_orders?id=eq.${encodeURIComponent(order.id)}&shopkeeper_id=eq.${encodeURIComponent(sid)}`, { method: 'PATCH', headers: orderHeaders(cfg, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify({ order_data: next }) });
+    if (!updated.ok) throw new Error(`Could not save payment details (${updated.status}).`);
+    res.json({ order: { id: order.id, amount: next.amount, paymentMethod: next.paymentMethod, paymentStatus: next.paymentStatus } });
+  } catch (error) { res.status(502).json({ error: error.message || 'Could not save payment details.' }); }
+});
+app.post('/api/print-orders/:id/payment/verify', requireShopkeeper, express.json(), async (req, res) => {
+  try {
+    const cfg = orderSupabaseConfig(); if (!cfg) return res.status(503).json({ error: 'Order storage is not configured.' });
+    const sid = shopSession(req).userId;
+    const rows = await getOrderRows(cfg, sid, `&id=eq.${encodeURIComponent(req.params.id)}`);
+    if (!rows.length) return res.status(404).json({ error: 'Order not found.' });
+    const order = orderFromRow(rows[0]);
+    if (order.paymentMethod !== 'online') return res.status(400).json({ error: 'Only online payments can be verified here.' });
+    const next = { ...order, paymentStatus: 'paid', updatedAt: new Date().toISOString() };
+    const updated = await fetch(`${cfg.base}/rest/v1/print_orders?id=eq.${encodeURIComponent(order.id)}&shopkeeper_id=eq.${encodeURIComponent(sid)}`, { method: 'PATCH', headers: orderHeaders(cfg, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify({ order_data: next }) });
+    if (!updated.ok) throw new Error(`Could not verify payment (${updated.status}).`);
+    res.json({ order: { id: order.id, paymentStatus: 'paid' } });
+  } catch (error) { res.status(502).json({ error: error.message || 'Could not verify payment.' }); }
 });
 app.use('/print-uploads', requireShopkeeper, express.static(printDir, { dotfiles: 'deny', index: false }));
 
@@ -606,6 +820,126 @@ app.post(
     }
   }
 );
+
+// CUSTOMER FEEDBACK: accept screenshots/files, store them privately in Supabase Storage,
+// keep the existing feedback/email workflow, and include short-lived review links in email.
+const feedbackFile = path.join(__dirname, 'feedback-submissions.json');
+const feedbackHits = new Map();
+const feedbackBucket = 'sps-feedback-attachments';
+const feedbackUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 5, fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ok = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.mimetype);
+    cb(ok ? null : new Error('Feedback attachments must be JPG, PNG or PDF.'), ok);
+  }
+});
+function feedbackSupabaseConfig() {
+  const base = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return base && key ? { base, key } : null;
+}
+function feedbackHeaders(cfg, extra = {}) {
+  return { apikey: cfg.key, Authorization: `Bearer ${cfg.key}`, ...extra };
+}
+async function ensureFeedbackBucket(cfg) {
+  const check = await fetch(`${cfg.base}/storage/v1/bucket/${feedbackBucket}`, { headers: feedbackHeaders(cfg) });
+  if (check.ok) return;
+  const created = await fetch(`${cfg.base}/storage/v1/bucket`, {
+    method: 'POST', headers: feedbackHeaders(cfg, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ id: feedbackBucket, name: feedbackBucket, public: false, file_size_limit: 10485760, allowed_mime_types: ['image/jpeg', 'image/png', 'application/pdf'] })
+  });
+  if (!created.ok && created.status !== 409) throw new Error(`Could not prepare feedback attachment storage (${created.status}).`);
+}
+function safeFeedbackFilename(name) {
+  return path.basename(String(name || 'attachment')).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100) || 'attachment';
+}
+async function saveFeedbackAttachment(cfg, feedbackId, file) {
+  const objectPath = `${feedbackId}/${crypto.randomUUID()}-${safeFeedbackFilename(file.originalname)}`;
+  const encoded = objectPath.split('/').map(encodeURIComponent).join('/');
+  const uploaded = await fetch(`${cfg.base}/storage/v1/object/${feedbackBucket}/${encoded}`, {
+    method: 'POST', headers: feedbackHeaders(cfg, { 'Content-Type': file.mimetype, 'x-upsert': 'false' }), body: file.buffer
+  });
+  if (!uploaded.ok) throw new Error(`Could not upload ${file.originalname} to Supabase Storage (${uploaded.status}).`);
+  const signed = await fetch(`${cfg.base}/storage/v1/object/sign/${feedbackBucket}/${encoded}`, {
+    method: 'POST', headers: feedbackHeaders(cfg, { 'Content-Type': 'application/json' }), body: JSON.stringify({ expiresIn: 604800 })
+  });
+  const signedData = await signed.json().catch(() => ({}));
+  const relative = signedData.signedURL || signedData.signedUrl;
+  return { name: file.originalname, objectPath, mimeType: file.mimetype, size: file.size, reviewUrl: relative ? (String(relative).startsWith('http') ? relative : `${cfg.base}/storage/v1${String(relative).startsWith('/') ? '' : '/'}${relative}`) : null };
+}
+app.post('/api/feedback', express.json({ limit: '20kb' }), feedbackUpload.array('attachments', 5), async (req, res) => {
+  const uploadedPaths = [];
+  try {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+    const now = Date.now();
+    const recent = (feedbackHits.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
+    if (recent.length >= 5) return res.status(429).json({ error: 'Too many feedback submissions. Please try again later.' });
+    recent.push(now); feedbackHits.set(ip, recent);
+
+    const name = String(req.body?.name || '').trim().slice(0, 100);
+    const email = String(req.body?.email || '').trim().slice(0, 180);
+    const category = String(req.body?.category || 'General feedback').trim().slice(0, 60);
+    const subject = String(req.body?.subject || category).trim().slice(0, 160);
+    const orderId = String(req.body?.orderId || '').trim().slice(0, 80);
+    const message = String(req.body?.message || '').trim().slice(0, 5000);
+    const files = req.files || [];
+    if (!message || message.length < 8) return res.status(400).json({ error: 'Please enter feedback or describe the issue (at least 8 characters).' });
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+    if (files.length) {
+      const cfg = feedbackSupabaseConfig();
+      if (!cfg) return res.status(503).json({ error: 'Screenshot/file upload needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the private server environment.' });
+      await ensureFeedbackBucket(cfg);
+    }
+
+    const entry = { id: `FB-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`, name, email, category, subject, orderId, message, createdAt: new Date().toISOString(), emailStatus: 'pending', attachments: [] };
+    if (files.length) {
+      const cfg = feedbackSupabaseConfig();
+      for (const file of files) {
+        const savedFile = await saveFeedbackAttachment(cfg, entry.id, file);
+        uploadedPaths.push(savedFile.objectPath);
+        entry.attachments.push(savedFile);
+      }
+    }
+
+    let saved = [];
+    try { saved = JSON.parse(fssync.readFileSync(feedbackFile, 'utf8')); if (!Array.isArray(saved)) saved = []; } catch {}
+    saved.unshift(entry); fssync.writeFileSync(feedbackFile, JSON.stringify(saved, null, 2));
+
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM_EMAIL;
+    if (!apiKey || !from) {
+      entry.emailStatus = 'not_configured';
+      saved[0] = entry; fssync.writeFileSync(feedbackFile, JSON.stringify(saved, null, 2));
+      return res.status(202).json({ ok: true, emailSent: false, message: 'Feedback saved. Email delivery is not configured yet; add RESEND_API_KEY and RESEND_FROM_EMAIL to the private server environment.' });
+    }
+
+    const htmlEscape = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const attachmentHtml = entry.attachments.length ? `<h3>Attachments</h3><ul>${entry.attachments.map(a => `<li>${htmlEscape(a.name)} (${Math.ceil(a.size / 1024)} KB)${a.reviewUrl ? ` — <a href="${htmlEscape(a.reviewUrl)}">Open attachment (link valid 7 days)</a>` : ''}</li>`).join('')}</ul>` : '<p>No attachments.</p>';
+    const emailHtml = `<h2>Smart Passport Studio – Customer Feedback</h2><p><b>Reference:</b> ${htmlEscape(entry.id)}</p><p><b>Subject:</b> ${htmlEscape(subject)}</p><p><b>Name:</b> ${htmlEscape(name || 'Not provided')}</p><p><b>Customer email:</b> ${htmlEscape(email || 'Not provided')}</p><p><b>Category:</b> ${htmlEscape(category)}</p><p><b>Order ID:</b> ${htmlEscape(orderId || 'Not provided')}</p><p><b>Submitted:</b> ${htmlEscape(entry.createdAt)}</p><hr><p style="white-space:pre-wrap">${htmlEscape(message)}</p>${attachmentHtml}`;
+    const mail = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: ['namirkhan7001@gmail.com'], subject: `[Smart Passport Studio] ${subject} – ${entry.id}`, html: emailHtml, ...(email ? { reply_to: email } : {}) })
+    });
+    const mailBody = await mail.json().catch(() => ({}));
+    if (!mail.ok) {
+      entry.emailStatus = 'failed'; entry.emailError = String(mailBody.message || mailBody.error || 'Email provider rejected the request').slice(0, 300);
+      saved[0] = entry; fssync.writeFileSync(feedbackFile, JSON.stringify(saved, null, 2));
+      return res.status(202).json({ ok: true, emailSent: false, message: 'Feedback and attachments were saved, but email delivery failed. Check Resend sender setup and server logs.' });
+    }
+    entry.emailStatus = 'sent'; entry.emailId = mailBody.id || null;
+    saved[0] = entry; fssync.writeFileSync(feedbackFile, JSON.stringify(saved, null, 2));
+    return res.status(201).json({ ok: true, emailSent: true, message: 'Thank you! Your feedback and attachments have been sent successfully.' });
+  } catch (error) {
+    // Best-effort cleanup only for attachments uploaded during a failed submission.
+    const cfg = feedbackSupabaseConfig();
+    if (cfg && uploadedPaths.length) for (const objectPath of uploadedPaths) {
+      try { await fetch(`${cfg.base}/storage/v1/object/${feedbackBucket}/${objectPath.split('/').map(encodeURIComponent).join('/')}`, { method: 'DELETE', headers: feedbackHeaders(cfg) }); } catch {}
+    }
+    console.error('Feedback submission error:', error.message);
+    return res.status(500).json({ error: error.message || 'Could not submit feedback right now. Please try again.' });
+  }
+});
 
 // UPLOAD ERROR HANDLING
 app.use((err, _req, res, _next) => {

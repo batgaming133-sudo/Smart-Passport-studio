@@ -1,0 +1,12 @@
+SMART PASSPORT STUDIO - PERFORMANCE FIX NOTES
+
+Changes in this update:
+1. Scan to Print no longer blocks first-page rendering while the external jsQR library downloads. The library is deferred and is only needed when the user scans an image from the gallery.
+2. Shopkeeper Dashboard no longer blocks initial page rendering while the external QRCode library downloads. Dashboard startup waits until deferred scripts are ready.
+3. Shopkeeper dashboard polling changed from every 4 seconds to every 10 seconds and pauses while the browser tab is hidden, reducing repeated API traffic.
+4. Home page duplicate Supabase config script include removed.
+5. Navigation session/profile checks have a 2.5-second timeout so a slow session endpoint cannot leave navigation waiting indefinitely.
+
+No order, photo-processing, payment, profile, or feedback features were intentionally removed.
+
+Please keep your real .env file backed up; it is not included in this archive. These changes were syntax-checked locally. Real Supabase/Render performance must still be verified in your deployment.

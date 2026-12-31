@@ -228,3 +228,124 @@ USING (bucket_id = 'profile-photos');
 -- =====================================================
 -- SETUP COMPLETE
 -- =====================================================
+
+
+-- 11. PRIVATE SHOPKEEPER PAYMENT QR STORAGE
+-- The Node server uploads/reads these files with SUPABASE_SERVICE_ROLE_KEY.
+-- Do not expose the service-role key in browser code.
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('shop-payment-qr', 'shop-payment-qr', false, 5242880, ARRAY['image/jpeg','image/png','image/webp'])
+ON CONFLICT (id) DO UPDATE SET public = false, file_size_limit = 5242880,
+  allowed_mime_types = ARRAY['image/jpeg','image/png','image/webp'];
+
+
+-- =====================================================
+-- 12. PERMANENT PRINT ORDER HISTORY (SUPABASE)
+-- Each order expires exactly one calendar month after its own creation timestamp
+-- using India time. Example: created on 14th -> expires on 14th next month.
+-- =====================================================
+CREATE TABLE IF NOT EXISTS public.print_orders (
+    id text PRIMARY KEY,
+    shopkeeper_id uuid NOT NULL REFERENCES public.user_profiles(user_id) ON DELETE CASCADE,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    expires_at timestamptz NOT NULL,
+    order_data jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE INDEX IF NOT EXISTS print_orders_shopkeeper_created_idx
+ON public.print_orders (shopkeeper_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS print_orders_expiry_idx
+ON public.print_orders (expires_at);
+
+CREATE OR REPLACE FUNCTION public.set_print_order_expiry()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    NEW.expires_at := ((NEW.created_at AT TIME ZONE 'Asia/Kolkata') + interval '1 month') AT TIME ZONE 'Asia/Kolkata';
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS print_orders_set_expiry ON public.print_orders;
+CREATE TRIGGER print_orders_set_expiry
+BEFORE INSERT OR UPDATE OF created_at ON public.print_orders
+FOR EACH ROW EXECUTE FUNCTION public.set_print_order_expiry();
+
+ALTER TABLE public.print_orders ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role manages print orders" ON public.print_orders;
+CREATE POLICY "Service role manages print orders"
+ON public.print_orders FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+REVOKE ALL ON public.print_orders FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.print_orders TO service_role;
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('print-order-files', 'print-order-files', false, 20971520, ARRAY['application/pdf','image/jpeg','image/png'])
+ON CONFLICT (id) DO UPDATE SET public = false, file_size_limit = 20971520,
+  allowed_mime_types = ARRAY['application/pdf','image/jpeg','image/png'];
+
+
+
+-- =====================================================
+-- 13. DATE-WISE AUTOMATIC ORDER EXPIRY (SUPABASE CRON)
+-- Each order and its private uploaded files are removed after its own expires_at.
+-- This database-side cleanup continues even if the Render web service sleeps.
+-- =====================================================
+CREATE OR REPLACE FUNCTION public.cleanup_expired_print_orders()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, storage
+AS $$
+DECLARE
+    removed_count integer := 0;
+BEGIN
+    -- Remove only the files belonging to orders whose individual expiry has passed.
+    DELETE FROM storage.objects AS obj
+    WHERE obj.bucket_id = 'print-order-files'
+      AND obj.name IN (
+        SELECT f.file_item->>'objectPath'
+        FROM public.print_orders AS po
+        CROSS JOIN LATERAL jsonb_array_elements(
+          CASE
+            WHEN jsonb_typeof(po.order_data->'files') = 'array' THEN po.order_data->'files'
+            ELSE '[]'::jsonb
+          END
+        ) AS f(file_item)
+        WHERE po.expires_at <= now()
+          AND COALESCE(f.file_item->>'objectPath', '') <> ''
+      );
+
+    DELETE FROM public.print_orders WHERE expires_at <= now();
+    GET DIAGNOSTICS removed_count = ROW_COUNT;
+    RETURN removed_count;
+END;
+$$;
+
+-- pg_cron is optional on some Supabase plans/projects. If available, schedule
+-- the cleanup every five minutes; the Node server also performs a best-effort check.
+DO $$
+BEGIN
+  BEGIN
+    CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
+  EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'pg_cron could not be enabled; Render server cleanup remains active: %', SQLERRM;
+  END;
+
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    BEGIN
+      PERFORM cron.unschedule(jobid)
+      FROM cron.job
+      WHERE jobname = 'sps-cleanup-expired-print-orders';
+      PERFORM cron.schedule(
+        'sps-cleanup-expired-print-orders',
+        '*/5 * * * *',
+        'SELECT public.cleanup_expired_print_orders();'
+      );
+    EXCEPTION WHEN OTHERS THEN
+      RAISE NOTICE 'pg_cron schedule could not be created; Render server cleanup remains active: %', SQLERRM;
+    END;
+  END IF;
+END;
+$$;

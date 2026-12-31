@@ -1,0 +1,14 @@
+PAYMENT API FIX - HINGLISH
+
+1. Purane project ka backup bana lo.
+2. ZIP extract karo.
+3. Apni purani .env file ko extracted smart_passport_studio_local folder mein copy karo. .env is ZIP mein security ke liye nahi hai.
+4. Agar purane project mein print-orders.json aur print-uploads folder mein real customer orders/files hain, unhein backup se naye project folder mein wapas copy karo.
+5. Windows CMD mein project folder kholkar npm install (agar zaroorat ho) aur npm start chalao.
+6. Purana server pehle Ctrl+C se band karo. Confirm karo ki terminal mein isi folder ka server.js run ho raha hai aur http://localhost:3000 open hai.
+
+Fix details:
+- Payment calls ab response ko safely parse karte hain aur HTML/404 response par readable error dikhate hain.
+- Unknown /api routes ab HTML page ke bajay JSON 404 return karte hain.
+- Cash / Online payment endpoint project server.js mein maujood hai; purana running Node process band karke updated server restart karna zaroori hai.
+- Online UPI QR payment auto-verified nahi hota; shopkeeper ko payment receive hone ke baad Mark Online Paid karna hota hai.

@@ -1,0 +1,23 @@
+SMART PASSPORT STUDIO – CUSTOMER FEEDBACK EMAIL SETUP
+
+Included in this update:
+- Existing multiple-document upload (up to 10 files, 20 MB each) is preserved.
+- New public page: http://localhost:3000/feedback.html
+- Feedback / Bug Report link on Home, Scan to Print and Shopkeeper dashboard.
+- Server saves feedback submissions in feedback-submissions.json and emails them to namirkhan7001@gmail.com using Resend.
+
+IMPORTANT: Email cannot be delivered until you configure Resend.
+1. Create/sign in to a Resend account and verify a sender domain/address.
+2. Create an API key in Resend.
+3. Open your private .env file and add these two lines (do not share the key):
+   RESEND_API_KEY=re_your_real_key
+   RESEND_FROM_EMAIL=Smart Passport Studio <feedback@your-verified-domain.com>
+4. The RESEND_FROM_EMAIL must be a sender/domain verified in your Resend account.
+5. Restart the server: Ctrl+C, then npm start.
+
+Recipient is fixed to: namirkhan7001@gmail.com
+Until Resend is configured, feedback is saved locally but the email will not be sent. The feedback log is feedback-submissions.json in the project root; keep it private and back it up.
+
+Do not put the Resend API key in any public HTML/JavaScript file.
+
+Feedback form screenshot/file upload: JPG, PNG and PDF; max 5 files, 10 MB each. The server automatically creates the private Supabase Storage bucket sps-feedback-attachments. SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be configured in Render Environment. Signed review links emailed to support expire after 7 days.

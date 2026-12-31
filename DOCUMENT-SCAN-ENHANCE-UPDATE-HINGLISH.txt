@@ -1,0 +1,15 @@
+DOCUMENT SCAN & ENHANCE UPDATE
+
+Shopkeeper Dashboard > Recent Orders mein ab har order ke liye “Scan & Enhance” button hai.
+
+1. Button se universal Document Scan & Enhance popup khulega.
+2. Aadhaar, PAN, marksheet, certificate, form aur doosri image files select kar sakte hain.
+3. Auto Crop background ke color difference se document area estimate karta hai. Plain/contrast background par behtar result deta hai; busy/printed surface par crop ko preview mein zaroor check karein.
+4. Brightness, Contrast aur Sharpness adjust karke “Apply Crop & Enhance” dabayein.
+5. “Use Enhanced Image for Print Order” se processed image current order ke liye set hoti hai.
+6. Phir order card par “Print Order” dabayein. Enhanced image print hogi. PDF files original hi print hoti hain.
+7. “Print Receipt” aur “Payment” alag buttons hain. Koi Download button add nahi kiya gaya.
+
+Note: Browser-based enhancement hai. Yeh scan/preview ke liye basic automatic crop estimate use karta hai; complex background, shadow ya perspective distortion mein manual checking zaroori hai. Straighten control is version mein basic toggle only hai, automatic perspective correction nahi.
+
+Install: Existing .env ko safe rakhkar naye project folder mein copy karein. npm install (agar node_modules nahi hai), phir npm start.

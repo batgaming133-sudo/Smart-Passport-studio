@@ -1,0 +1,41 @@
+SMART PASSPORT STUDIO — QR PERSISTENCE + COMMON NAVIGATION UPDATE
+
+KYA CHANGE HUA HAI
+1. Existing photo processing, cropping, background removal, print/order workflows aur other program files ko intentionally rewrite nahi kiya gaya.
+2. Shopkeeper Payment QR ab Supabase Storage ke private 'shop-payment-qr' bucket mein save hota hai. Stable per-shopkeeper object path use hota hai, isliye JPG/PNG/WEBP extension badalne par duplicate QR files nahi banti.
+3. Purane local shop-payment-qr files ko read karne ka fallback rakha hai. Dashboard se QR ko ek baar dobara upload karne par woh Supabase Storage mein migrate ho jayega.
+4. Home, Profile, Feedback, Scan to Print, Shopkeeper Login aur Shopkeeper Dashboard pages par consistent navigation add kiya gaya hai. Shopkeeper-only links login session ke hisaab se show/hide hote hain.
+5. Dashboard par saved Payment QR preview aur Saved status add hua hai. Shop Order QR (Scan to Print) alag hi rakha gaya hai.
+
+DEPLOY STEPS
+1. Supabase SQL Editor mein project ki updated supabase_setup.sql file run karein. Isse private 'shop-payment-qr' bucket create/update hoga.
+2. Render Dashboard > Smart-Passport-studio > Environment mein ye variables check karein:
+   SUPABASE_URL
+   SUPABASE_SERVICE_ROLE_KEY
+   Service role key sirf Render server environment mein rahe. Browser-side public files mein kabhi paste na karein.
+3. Updated project files GitHub par push karein, phir Render par deploy karein.
+4. Shopkeeper account se login karke Dashboard > UPI Payment QR mein apna QR ek baar upload karein. Uske baad QR cloud storage se load hoga aur Render redeploy/restart par local disk se delete nahi hoga.
+
+SECURITY
+- Is delivery ZIP mein private .env file include nahi ki gayi. Apni local .env file ko original computer par safe rakhein; ZIP mein share na karein.
+- .env.example mein placeholders hain. Deployment par apne existing secret values Render Environment mein hi rakhein.
+- .venv aur node_modules folders include nahi kiye gaye; package.json/package-lock.json aur Python requirements.txt included hain. Zaroorat par dependencies install ki ja sakti hain.
+
+NOTE
+- Supabase Storage bucket private hai. Upload/download Node server ke through service-role key se hota hai.
+- Shop Settings navigation existing dashboard ke Shop Settings anchor par jata hai; existing order receiver/QR features ko replace nahi kiya gaya.
+
+
+ORDER HISTORY + DAILY DASHBOARD UPDATE
+- Shopkeeper Dashboard ab India (IST) date ke hisaab se sirf aaj ke orders dikhata hai.
+- Order History ek alag protected page hai: /order-history.html
+- History mein All Dates ya ek specific date select karke retained orders dekhe ja sakte hain.
+- New order records aur uploaded order files Supabase table `print_orders` aur private Storage bucket `print-order-files` mein save hote hain.
+- Har order apni creation date se ek calendar month baad expire hota hai. Example: 14 tareekh ka order next month 14 tareekh ko expire hoga; month ke first day par batch delete nahi hota.
+- Expiry cleanup server startup par aur har 5 minute par run hota hai jab Render service active ho.
+- Shared navigation sab pages par Home, Studio, Profile, Feedback aur logged-in Shopkeeper ke liye Order Receiver dikhata hai.
+- Shopkeeper Dashboard ke Orders / Shop Settings / Payment QR links dashboard ke andar hi hain.
+- Scan to Print page se extra Back aur Feedback / Report Bug buttons remove kiye gaye hain.
+- Shopkeeper header avatar same user_profiles.profile_photo_url se load hota hai jo Home profile use karti hai.
+
+IMPORTANT: Supabase SQL setup zaroor run karein. Detailed database/storage setup aur retention behavior ke liye ORDER-HISTORY-SUPABASE-SETUP-HINGLISH.txt dekhein.

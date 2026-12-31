@@ -31,3 +31,14 @@ TROUBLESHOOTING
 - If Python setup fails, install Python 3.11/3.12 and run setup.bat again.
 - If npm is not recognized, reinstall Node.js LTS and reopen Windows.
 - If port 3000 is already in use, close the other app using it or change PORT in .env.
+
+
+Order History Supabase setup aur per-order one-month auto-delete ke liye ORDER-HISTORY-SUPABASE-SETUP-HINGLISH.txt padhein. Updated supabase_setup.sql ko Supabase SQL Editor mein run karna zaroori hai.
+
+
+FEEDBACK SCREENSHOT / FILE UPLOAD UPDATE
+- Feedback form supports up to 5 JPG, PNG or PDF attachments (10 MB each).
+- Attachments are uploaded to the private Supabase Storage bucket sps-feedback-attachments. The server creates this bucket automatically when the first attachment is uploaded.
+- The support email contains signed attachment links valid for 7 days.
+- Ensure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are configured in the private server environment. Never put the service-role key in public browser files.
+- All non-home public pages now show a Back to Home control. Glass styling applies to public pages; Shopkeeper Dashboard and Order History remain non-glass.

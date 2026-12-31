@@ -70,10 +70,11 @@ header{background:linear-gradient(115deg,rgba(10,25,65,.76),rgba(49,94,251,.52))
 .scan-home-card{background:linear-gradient(135deg,rgba(7,69,105,.7),rgba(39,22,117,.65))}
 .home-card .btn{box-shadow:0 8px 22px #315efb55}
 @media(max-width:650px){.topbar nav{gap:7px}.nav-btn{padding:9px 12px;font-size:12px}}
+nav .nav-btn{white-space:nowrap}.shopkeeper-nav-btn{background:linear-gradient(110deg,#6d42f5,#982de8)!important;border:1px solid #ffffff70!important;color:#fff!important;box-shadow:0 6px 18px #7c3aed55}.shopkeeper-nav-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.shop-extra-nav{font-size:12px!important}@media(max-width:900px){header .topbar{align-items:flex-start}header nav{flex-wrap:wrap;justify-content:flex-end}}
 </style>
 </head>
-<body>
-<header><div class="wrap topbar"><div class="brand">SMART <span>PASSPORT</span> STUDIO</div><nav><button class="nav-btn" id="homeNav">Home</button><button class="nav-btn" id="studioNav">Studio</button><button class="nav-btn" id="profileNav">Profile</button><a class="nav-btn" id="shopkeeperLoginNav" href="/shopkeeper-login.html" style="text-decoration:none">Shopkeeper Login</a><a class="nav-btn" id="shopkeeperNav" href="/shop-orders.html" style="display:none;text-decoration:none;background:linear-gradient(110deg,#6d42f5,#982de8);color:#fff">🏪 Order Receiver</a><select id="siteLanguage" aria-label="Website language"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select><span id="navUser" class="nav-user"><span class="nav-avatar" id="navAvatar">P</span><span id="navUserName">Profile</span></span></nav></div></header>
+<body class="sps-glass-page">
+<header><div class="wrap topbar"><div class="brand">SMART <span>PASSPORT</span> STUDIO</div><nav><button class="nav-btn" id="homeNav">Home</button><button class="nav-btn" id="studioNav">Studio</button><button class="nav-btn" id="profileNav">Profile</button><a class="nav-btn" href="/feedback.html" style="text-decoration:none">Feedback</a><a class="nav-btn shopkeeper-nav-btn" href="/shopkeeper-login.html" id="shopkeeperNav">🏪 Shopkeeper</a><select id="siteLanguage" aria-label="Website language"><option value="en">English</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option></select><span id="navUser" class="nav-user"><span class="nav-avatar" id="navAvatar">P</span><span id="navUserName">Profile</span></span></nav></div></header>
 <section id="homeView" class="view hidden"><div class="home-welcome"><h1 data-i18n="Welcome">Welcome</h1></div><div class="home-cards-row"><div class="home-card"><div class="home-icon"><img src="/assets/passport-studio-icon.svg" alt="Passport photo studio icon"></div><h2 data-i18n="Smart Passport Studio">Smart Passport Studio</h2><p data-i18n="Create and print passport-size photos.">Create and print passport-size photos.</p><button class="btn" id="openStudioBtn" data-i18n="Open Studio">Open Studio</button></div><div class="home-card scan-home-card"><div class="home-icon"><img src="/assets/scan-print-icon.svg" alt="Scan and print icon"></div><h2>Scan to Print</h2><p>Upload PDF or photos and send a print request to the shop.</p><a class="btn" href="/scan-to-print.html">Open Scan to Print</a></div></div></section>
 <section id="profileView" class="view hidden"><div class="profile-card"><div class="profile-head"><div><h1 data-i18n="My Profile">My Profile</h1><p data-i18n="Manage your personal details">Manage your personal details</p></div><button class="btn secondary" id="profileBackHome" data-i18n="Back to Home">Back to Home</button></div><div class="profile-identity"><img id="profileAvatar" alt="Profile photo"><div><strong id="profileDisplayName">Your profile</strong><div id="profileEmail"></div><label class="btn secondary upload-profile-label" for="profilePhotoInput" data-i18n="Upload Custom Photo">Upload Custom Photo</label><input id="profilePhotoInput" type="file" accept="image/*" class="hidden"></div></div><div class="profile-fields">
 <div class="field"><label for="pFullName" data-i18n="Full Name">Full Name</label><input id="pFullName" placeholder="Full Name"></div>
@@ -81,7 +82,7 @@ header{background:linear-gradient(115deg,rgba(10,25,65,.76),rgba(49,94,251,.52))
 <div class="field"><label for="pGender" data-i18n="Gender">Gender</label><select id="pGender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
 <div class="field"><label for="pDob" data-i18n="Date of Birth">Date of Birth</label><input id="pDob" type="date"></div>
 <div class="field"><label for="pPreferredLanguage" data-i18n="Preferred Language">Preferred Language</label><select id="pPreferredLanguage"><option value="">Select language</option><option>English</option><option>Hindi</option><option>Urdu</option><option>Marathi</option></select></div>
-<div class="field"><label for="pWebsiteLanguage" data-i18n="Website Language">Website Language</label><select id="pWebsiteLanguage"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select></div>
+<div class="field"><label for="pWebsiteLanguage" data-i18n="Website Language">Website Language</label><select id="pWebsiteLanguage"><option value="en">English</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option></select></div>
 <div class="field"><label for="pCountry" data-i18n="Country">Country</label><input id="pCountry" placeholder="Country"></div>
 <div class="field"><label for="pState" data-i18n="State">State</label><input id="pState" placeholder="State"></div>
 <div class="field"><label for="pCity" data-i18n="City">City</label><input id="pCity" placeholder="City"></div></div><div class="actions"><button class="btn" id="saveProfileBtn" data-i18n="Save Changes">Save Changes</button><span id="profileStatus" class="status" role="status"></span></div></div></section>
@@ -146,7 +147,6 @@ header{background:linear-gradient(115deg,rgba(10,25,65,.76),rgba(49,94,251,.52))
 <footer>Background removal and passport photo processing run through the configured services on your local server.</footer>
 
 <script src="/supabase-config.js"></script>
-<script src="supabase-config.js"></script>
 <script>
 const fileInput = document.getElementById('file');
 const processBtn = document.getElementById('process');
@@ -594,19 +594,6 @@ async function initPassportAccount() {
     accountMessage('Could not connect to your account. Check your internet and app configuration.');
   }
 }
-async function updateShopkeeperNav() {
-  try {
-    const r = await fetch('/api/shopkeeper/session', {cache:'no-store'});
-    const j = await r.json();
-    const active = !!j.authenticated;
-    const shopNav = document.getElementById('shopkeeperNav');
-    const loginNav = document.getElementById('shopkeeperLoginNav');
-    if (shopNav) shopNav.style.display = active ? 'inline-flex' : 'none';
-    if (loginNav) loginNav.style.display = active ? 'none' : 'inline-flex';
-  } catch (_) {}
-}
-updateShopkeeperNav();
-
 async function updateAccountView() {
   const verified = userIsVerified(passportUser);
   const allowed = !!passportUser && verified;
@@ -777,49 +764,46 @@ const translations = {
     'Profile save failed. Please run the included setup SQL and try again.':'प्रोफ़ाइल सेव नहीं हुई। सेटअप निर्देश पूरा करके फिर कोशिश करें।',
     'Profile could not be loaded. Run the included database setup once.':'प्रोफ़ाइल लोड नहीं हुई। कृपया सेटअप निर्देश एक बार पूरा करें।'
   },
-  ur: {
-    'Home':'ہوم','Studio':'اسٹوڈیو','Profile':'پروفائل','Welcome':'خوش آمدید',
-    'Smart Passport Studio':'اسمارٹ پاسپورٹ اسٹوڈیو','Create and print passport-size photos.':'پاسپورٹ سائز تصاویر بنائیں اور پرنٹ کریں۔',
-    'Open Studio':'اسٹوڈیو کھولیں','My Profile':'میری پروفائل','Manage your personal details':'اپنی ذاتی معلومات کا انتظام کریں',
-    'Back to Home':'ہوم پر واپس جائیں','Upload Custom Photo':'اپنی تصویر اپ لوڈ کریں','Full Name':'پورا نام',
-    'Mobile Number':'موبائل نمبر','Gender':'جنس','Date of Birth':'تاریخ پیدائش','Preferred Language':'پسندیدہ زبان',
-    'Website Language':'ویب سائٹ کی زبان','Country':'ملک','State':'ریاست','City':'شہر','Save Changes':'تبدیلیاں محفوظ کریں',
-    '1. Upload your photo':'1. اپنی تصویر اپ لوڈ کریں','Upload Photo':'تصویر اپ لوڈ کریں','Choose a photo':'تصویر منتخب کریں',
-    'JPG, PNG or WEBP · Use a clear, front-facing photo':'JPG، PNG یا WEBP · سامنے سے لی گئی صاف تصویر منتخب کریں',
-    '2. Photo settings':'2. تصویر کی ترتیبات','Print layout':'پرنٹ لے آؤٹ','Photo enhancement':'تصویر کی بہتری',
-    'Free basic enhancement':'مفت بنیادی بہتری','No enhancement':'بہتری نہیں','Background colour':'پس منظر کا رنگ',
-    'White':'سفید','Red':'سرخ','Blue':'نیلا','Green':'سبز','Yellow':'پیلا','Light grey':'ہلکا سرمئی',
-    'Keep original background':'اصل پس منظر رکھیں','Choose custom colour':'اپنا رنگ منتخب کریں',
-    'Make passport sheet':'پاسپورٹ شیٹ بنائیں','Reset':'ری سیٹ','3. Preview & download':'3. پیش نظارہ اور ڈاؤن لوڈ',
-    'Processed passport photo':'تیار شدہ پاسپورٹ تصویر','Print sheet':'شیٹ پرنٹ کریں',
-    'Download print JPG':'پرنٹ JPG ڈاؤن لوڈ کریں','Download print PDF':'پرنٹ PDF ڈاؤن لوڈ کریں',
-    'Email address':'ای میل ایڈریس','Password':'پاس ورڈ','Create account':'اکاؤنٹ بنائیں','Login':'لاگ اِن',
-    'Resend verification email':'تصدیقی ای میل دوبارہ بھیجیں','Logout':'لاگ آؤٹ',
-    'My activity history':'میری سرگرمی کی تاریخ','No activity yet.':'ابھی کوئی سرگرمی نہیں۔',
-    'Select gender':'جنس منتخب کریں','Select language':'زبان منتخب کریں','Your profile':'آپ کی پروفائل',
-    'Welcome back':'دوبارہ خوش آمدید','To enter the website, please create an account or log in. Verify your email address to unlock the studio.':'ویب سائٹ کھولنے کے لیے اکاؤنٹ بنائیں یا لاگ اِن کریں۔ اسٹوڈیو کھولنے کے لیے ای میل کی تصدیق کریں۔',
-    'Loading secure sign-in…':'محفوظ لاگ اِن لوڈ ہو رہا ہے…','Refresh history':'سرگرمی دوبارہ لوڈ کریں','Change photo':'تصویر تبدیل کریں',
-    'Male':'مرد','Female':'عورت','Other':'دیگر','Prefer not to say':'بتانا نہیں چاہتے',
-    'Hindi':'ہندی','Urdu':'اردو','Marathi':'مراٹھی','English':'انگریزی',
-    '6 photos · standard 32 × 42 mm':'6 تصاویر · معیاری 32 × 42 mm','8 photos · compact 25 × 35 mm':'8 تصاویر · مختصر 25 × 35 mm',
-    'Runs in your browser. No OpenAI API or enhancement fee.':'یہ آپ کے براؤزر میں چلتا ہے۔ کوئی اضافی API فیس نہیں۔',
-    'Black':'سیاہ','Face and pose landmarks help frame the head and shoulders. Eight copies use the smaller 25 × 35 mm format. Check the preview before printing.':'چہرے اور جسم کی پوزیشن سے تصویر کی درست فریمنگ ہوتی ہے۔ آٹھ تصاویر کے لیے چھوٹا 25 × 35 mm سائز استعمال ہوتا ہے۔ پرنٹ سے پہلے پیش نظارہ دیکھیں۔',
-    'Processed passport portrait':'تیار شدہ پاسپورٹ تصویر','6 × 4 inch landscape print sheet':'6 × 4 انچ لینڈ اسکیپ پرنٹ شیٹ',
-    'Actual print size: 6 × 4 inches (landscape) at 300 DPI':'اصل پرنٹ سائز: 300 DPI پر 6 × 4 انچ لینڈ اسکیپ',
-    'The sheet is landscape (6×4 inches). Eight compact 25×35 mm photos fit in a 4-column × 2-row layout. For 32×42 mm photos, select the 6-photo standard layout. Photo rules can differ by application; verify the required dimensions before printing.':'یہ شیٹ 6×4 انچ لینڈ اسکیپ ہے۔ اس میں 25×35 mm کی آٹھ تصاویر چار کالم اور دو قطاروں میں آتی ہیں۔ 32×42 mm کے لیے چھ تصاویر والا معیاری لے آؤٹ منتخب کریں۔ درخواست کے اصول مختلف ہو سکتے ہیں، اس لیے پرنٹ سے پہلے سائز چیک کریں۔',
-    'Background removal and passport photo processing run through the configured services on your local server.':'بیک گراؤنڈ ہٹانے اور پاسپورٹ تصویر کی پروسیسنگ کے لیے آپ کے لوکل سرور کی خدمات استعمال ہوتی ہیں۔',
-    'Print-size note:':'پرنٹ سائز نوٹ:','Photo rules can differ by application; verify the required dimensions before printing.':'مختلف درخواستوں کے لیے تصویر کے اصول مختلف ہو سکتے ہیں؛ پرنٹ سے پہلے مطلوبہ سائز چیک کریں۔',
-    'Photo ready.':'تصویر تیار ہے۔','No photo selected.':'کوئی تصویر منتخب نہیں کی گئی۔',
-    'Profile saved successfully. Returning to Home…':'پروفائل محفوظ ہو گئی۔ ہوم پیج پر واپس جا رہے ہیں…',
-    'Saving your profile…':'پروفائل محفوظ ہو رہی ہے…','Please log in again.':'براہ کرم دوبارہ لاگ اِن کریں۔',
-    'Profile save failed. Please run the included setup SQL and try again.':'پروفائل محفوظ نہیں ہوئی۔ سیٹ اپ مکمل کرکے دوبارہ کوشش کریں۔',
-    'Profile could not be loaded. Run the included database setup once.':'پروفائل لوڈ نہیں ہو سکی۔ براہ کرم سیٹ اپ ایک بار مکمل کریں۔'
+  hinglish: {
+    'Home':'Home','Studio':'Studio','Profile':'Profile','Welcome':'Swagat hai',
+    'Smart Passport Studio':'Smart Passport Studio','Create and print passport-size photos.':'Passport size photos banayein aur print karein.',
+    'Open Studio':'Studio kholein','My Profile':'Meri Profile','Manage your personal details':'Apni personal details manage karein',
+    'Back to Home':'Home par wapas jaayein','Upload Custom Photo':'Apni photo upload karein','Full Name':'Poora naam',
+    'Mobile Number':'Mobile number','Gender':'Gender','Date of Birth':'Date of birth','Preferred Language':'Pasandida language',
+    'Website Language':'Website language','Country':'Desh','State':'Rajya','City':'Shehar','Save Changes':'Changes save karein',
+    '1. Upload your photo':'1. Apni photo upload karein','Upload Photo':'Photo upload karein','Choose a photo':'Photo chunein',
+    'JPG, PNG or WEBP · Use a clear, front-facing photo':'JPG, PNG ya WEBP · Saaf aur saamne se li hui photo chunein',
+    '2. Photo settings':'2. Photo settings','Print layout':'Print layout','Photo enhancement':'Photo enhancement',
+    'Free basic enhancement':'Free basic enhancement','No enhancement':'Koi enhancement nahi','Background colour':'Background colour',
+    'White':'Safed','Red':'Laal','Blue':'Neela','Green':'Hara','Yellow':'Peela','Light grey':'Halka grey',
+    'Keep original background':'Original background rakhein','Choose custom colour':'Custom colour chunein',
+    'Make passport sheet':'Passport sheet banayein','Reset':'Reset','3. Preview & download':'3. Preview aur download',
+    'Processed passport photo':'Processed passport photo','Print sheet':'Sheet print karein',
+    'Download print JPG':'Print JPG download karein','Download print PDF':'Print PDF download karein',
+    'Email address':'Email address','Password':'Password','Create account':'Account banayein','Login':'Login',
+    'Resend verification email':'Verification email dobara bhejein','Logout':'Logout',
+    'My activity history':'Meri activity history','No activity yet.':'Abhi koi activity nahi hai.',
+    'Select gender':'Gender chunein','Select language':'Language chunein','Your profile':'Aapki profile',
+    'Welcome back':'Wapas swagat hai','To enter the website, please create an account or log in. Verify your email address to unlock the studio.':'Website use karne ke liye account banayein ya login karein. Studio unlock karne ke liye email verify karein.',
+    'Loading secure sign-in…':'Secure sign-in load ho raha hai…','Refresh history':'History refresh karein','Change photo':'Photo badlein',
+    'Male':'Male','Female':'Female','Other':'Other','Prefer not to say':'Batana nahi chahte',
+    'Hindi':'Hindi','Urdu':'Urdu','Marathi':'Marathi','English':'English','Hinglish':'Hinglish',
+    '6 photos · standard 32 × 42 mm':'6 photos · standard 32 × 42 mm','8 photos · compact 25 × 35 mm':'8 photos · compact 25 × 35 mm',
+    'Runs in your browser. No OpenAI API or enhancement fee.':'Yeh aapke browser mein chalta hai. Koi extra API ya enhancement fee nahi.',
+    'Black':'Kaala','Processed passport portrait':'Processed passport portrait','6 × 4 inch landscape print sheet':'6 × 4 inch landscape print sheet',
+    'Actual print size: 6 × 4 inches (landscape) at 300 DPI':'Actual print size: 300 DPI par 6 × 4 inches landscape',
+    'Photo ready.':'Photo ready hai.','No photo selected.':'Koi photo select nahi ki gayi.',
+    'Profile saved successfully. Returning to Home…':'Profile save ho gayi. Home par wapas ja rahe hain…',
+    'Saving your profile…':'Aapki profile save ho rahi hai…','Please log in again.':'Please dobara login karein.',
+    'Profile save failed. Please run the included setup SQL and try again.':'Profile save nahi hui. Included setup SQL run karke dobara try karein.',
+    'Profile could not be loaded. Run the included database setup once.':'Profile load nahi hui. Database setup ek baar run karein.'
   }
 };
 function applyWebsiteLanguage(lang) {
+  if (lang === 'ur') lang = 'en';
   const dict = translations[lang] || {};
   document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  document.documentElement.dir = 'ltr';
 
   // Explicitly translate marked controls and restore English when switching back.
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -867,6 +851,7 @@ async function loadUserProfile() {
   document.getElementById('profileEmail').textContent = passportUser.email || '';
   document.getElementById('navUserName').textContent = fullName || passportUser.email || 'Profile';
   const navAvatar=document.getElementById('navAvatar'); if(profile.profile_photo_url || meta.avatar_url){navAvatar.innerHTML='<img alt="" src="'+(profile.profile_photo_url || meta.avatar_url)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';} else {navAvatar.textContent=(fullName || passportUser.email || 'P').trim().charAt(0).toUpperCase();}
+  try{localStorage.setItem('sps-nav-profile',JSON.stringify({name:fullName||passportUser.email||'Profile',photo:profile.profile_photo_url||meta.avatar_url||''}));}catch(_e){}
   document.getElementById('pFullName').value = fullName;
   document.getElementById('pMobile').value = profile.mobile_number || meta.mobile || '';
   document.getElementById('pGender').value = profile.gender || meta.gender || '';
